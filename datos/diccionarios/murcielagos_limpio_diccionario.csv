@@ -1,0 +1,79 @@
+ID,Name,Type,Missings,Values,N,Prop,.row_id
+1,occurrenceID,character,0 (0.0%),MMA:GEFMONT:ALM:LB:BOS_1,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:BOS_2,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:BOS_3,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:BOS_4,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:BOS_5,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:BOS_6,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:MIX_1,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:MIX_2,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:MIX_3,1,2.9%,1
+,,,,MMA:GEFMONT:ALM:LB:MIX_4,1,2.9%,1
+,,,,(...),NA,NA,1
+,,,,,,,1
+2,tipo_fase,character,0 (0.0%),Línea base,17,50.0%,2
+,,,,Monitoreo mensual,17,50.0%,2
+,,,,,,,2
+3,fase,character,0 (0.0%),LB,17,50.0%,3
+,,,,MM1,2,5.9%,3
+,,,,MM2,2,5.9%,3
+,,,,MM3,2,5.9%,3
+,,,,MM4,4,11.8%,3
+,,,,MM5,1,2.9%,3
+,,,,MM7,6,17.6%,3
+,,,,,,,3
+4,punto,character,0 (0.0%),BOS_1,1,2.9%,4
+,,,,BOS_2,1,2.9%,4
+,,,,BOS_3,1,2.9%,4
+,,,,BOS_4,1,2.9%,4
+,,,,BOS_5,1,2.9%,4
+,,,,BOS_6,1,2.9%,4
+,,,,MIX_1,1,2.9%,4
+,,,,MIX_2,1,2.9%,4
+,,,,MIX_3,1,2.9%,4
+,,,,MIX_4,1,2.9%,4
+,,,,(...),NA,NA,4
+,,,,,,,4
+5,ambiente,character,0 (0.0%),Bosque,18,52.9%,5
+,,,,Plantación de almendros,10,29.4%,5
+,,,,Vegetación mixta,6,17.6%,5
+,,,,,,,5
+6,mes,character,0 (0.0%),2019-10,12,35.3%,6
+,,,,2019-11,5,14.7%,6
+,,,,2020-01,4,11.8%,6
+,,,,2020-02,2,5.9%,6
+,,,,2020-05,4,11.8%,6
+,,,,2020-06,1,2.9%,6
+,,,,2020-10,6,17.6%,6
+,,,,,,,6
+7,eventDate,character,0 (0.0%),2019-10,2,5.9%,7
+,,,,2019-10-15,2,5.9%,7
+,,,,2019-10-16,3,8.8%,7
+,,,,2019-10-17,2,5.9%,7
+,,,,2019-10-18,3,8.8%,7
+,,,,2019-11-05,2,5.9%,7
+,,,,2019-11-07,3,8.8%,7
+,,,,2020-01-02,2,5.9%,7
+,,,,2020-01-28,2,5.9%,7
+,,,,2020-02-27,2,5.9%,7
+,,,,(...),NA,NA,7
+,,,,,,,7
+8,especie,character,0 (0.0%),Chiroptera,6,17.6%,8
+,,,,Histiotus macrotus,4,11.8%,8
+,,,,Lasiurus varius,5,14.7%,8
+,,,,Lasiurus villosissimus,1,2.9%,8
+,,,,Myotis chiloensis,7,20.6%,8
+,,,,Tadarida brasiliensis,11,32.4%,8
+,,,,,,,8
+9,identificada,logical,0 (0.0%),FALSE,6,17.6%,9
+,,,,TRUE,28,82.4%,9
+,,,,,,,9
+10,alimentacion,logical,0 (0.0%),FALSE,10,29.4%,10
+,,,,TRUE,24,70.6%,10
+,,,,,,,10
+11,occurrenceRemarks,character,2 (5.9%),Acercamiento,1,3.1%,11
+,,,,Alimentación,18,56.2%,11
+,,,,Pasada,7,21.9%,11
+,,,,Pasada|Alimentación,5,15.6%,11
+,,,,Pasada|Alimentación|Comunicación,1,3.1%,11
+,,,,,,,11

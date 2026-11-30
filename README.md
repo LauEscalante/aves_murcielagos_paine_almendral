@@ -14,7 +14,7 @@ Alvarado Orellana S A, Santander Zapata F J, Figueroa Rojas R A, Flores Meza S P
 - Predio agrícola de paltos y almendros (~220 ha) en zona pre-montañosa colindante a bosque esclerófilo, comuna de Paine.
 - Tres metodologías en distintos puntos de muestreo: U (censos de aves no rapaces diurnas dentro de la plantación), E (censos de rapaces diurnas en el borde plantación-bosque) y N (censos de rapaces nocturnas con playback).
 - El esfuerzo de muestreo cambió durante el estudio (radio, tiempo y número de puntos), por lo que los monitoreos se comparan dentro de un mismo método.
-- Este repositorio usa solo el archivo de ocurrencias (407 registros). El archivo completo del IPT incluye además la tabla de eventos (122, con los monitoreos sin aves), pendiente de incorporar.
+- Se usan dos tablas del archivo original del IPT (Darwin Core Archive): ocurrencias (407 registros) y eventos (122 visitas a puntos, 10 de ellas sin aves). Se unen por punto y monitoreo, que están dentro del `eventID` (por ejemplo `MMA:GEFMONT:ALM:E1:M2` es el punto E1 en el monitoreo M2).
 
 ## Preguntas exploratorias
 
@@ -24,7 +24,7 @@ Alvarado Orellana S A, Santander Zapata F J, Figueroa Rojas R A, Flores Meza S P
 
 ## Estructura
 
-* `datos/raw/`: archivo original de GBIF, sin modificar
+* `datos/raw/`: tablas originales (ocurrencias y eventos), sin modificar
 * `datos/processed/`: tablas generadas a partir del proceso de limpieza
 * `scripts/`: scripts de R numerados en orden de ejecución
 * `resultados/`: tablas de resultados generadas por los scripts
@@ -36,13 +36,14 @@ Alvarado Orellana S A, Santander Zapata F J, Figueroa Rojas R A, Flores Meza S P
 1. `01_limpieza.R`: lectura, chequeos y limpieza de los datos crudos
 2. `02_datos_ausentes.R`: resumen y visualización de datos ausentes
 3. `03_hallazgos.R`: tres figuras de los hallazgos (dominancia, porcentaje de introducidas por monitoreo y rapaces por monitoreo), con paleta Okabe-Ito
-4. `informe/informe_borrador.qmd`: borrador del informe (Quarto) que cuenta los tres hallazgos
+4. `04_eventos.R`: separa el `eventID` en columnas, une la tabla de eventos con las ocurrencias (`left_join` y `anti_join`) y grafica el esfuerzo de muestreo (Figura 4)
+5. `informe/informe_borrador.qmd`: borrador del informe (Quarto)
 
 ## Cómo reproducir el análisis
 
 1. Abrir `aves_paine_almendral.Rproj` en RStudio (así las rutas relativas con `here()` funcionan).
 2. Instalar los paquetes: `install.packages(c("tidyverse", "here", "naniar", "knitr"))`. Quarto debe estar instalado para renderizar el informe.
-3. Ejecutar en orden `scripts/01_limpieza.R`, `02_datos_ausentes.R` y `03_hallazgos.R`.
+3. Ejecutar en orden `scripts/01_limpieza.R`, `02_datos_ausentes.R`, `03_hallazgos.R` y `04_eventos.R`.
 4. Renderizar `informe/informe_borrador.qmd` (genera el informe en HTML y en PDF).
 
 El script 03 guarda las versiones de R y de los paquetes usadas en `resultados/session_info.txt`.
@@ -66,13 +67,14 @@ El script 03 guarda las versiones de R y de los paquetes usadas en `resultados/s
 
 - Las columnas totalmente vacías (coordenadas, elevación, etc.) son ausencias estructurales: los autores resguardaron las coordenadas (`informationWithheld`), no se perdieron. Por eso no hay mapas.
 - El esfuerzo de muestreo cambió (puntos, radio, tiempo) y las rapaces nocturnas (N) solo tienen registros en M5, M7 y M8. Por eso los monitoreos se comparan dentro de un mismo método.
-- Falta la tabla de eventos, así que un monitoreo sin registros de una especie no se puede distinguir de un monitoreo sin esfuerzo. Los ceros de las figuras de rapaces deben leerse con cuidado.
+- Con la tabla de eventos se distingue un monitoreo sin registros (visita sin aves) de uno sin esfuerzo (el método no se usó). Hay 10 eventos sin aves: siete del método E y tres del N. Se guardan en `resultados/eventos_sin_aves.csv`.
+- En el método U el esfuerzo bajó de 200 m y 10 minutos (M1 a M3) a 50 m y 5 minutos (desde M4), por lo que la Figura 2 mezcla dos esfuerzos distintos.
 - No se eliminan filas por datos ausentes y el archivo crudo no se modifica.
 
 ## Uso de IA
 
-Usé Claude (IA generativa) para entender la estructura, revisar y adaptar el código.
+Usé Claude (IA generativa) para entender la estructura del dataset, escribir una primera versión de los scripts y ordenar los textos. Revisé y adapté el código y puedo explicar cada paso.
 
 ## Estado del proyecto
 
-Primer borrador. Hay dos hallazgos con tres figuras y un informe en Quarto. Pendiente: incorporar la tabla de eventos, comparar la riqueza entre monitoreos (rarefacción) y mejorar el diseño de las figuras.
+Primer borrador. Hay dos hallazgos, cuatro figuras y un informe en Quarto. Pendiente: comparar la riqueza entre monitoreos (rarefacción) y mejorar el diseño de las figuras.

@@ -1,0 +1,136 @@
+ID,Name,Type,Missings,Values,N,Prop,.row_id
+1,gbifID,numeric,0 (0.0%),"[3.35969e+09, 3.35969e+09]",407,,1
+,,,,,,,1
+2,punto,character,0 (0.0%),E1,21,5.2%,2
+,,,,E2,2,0.5%,2
+,,,,E3,17,4.2%,2
+,,,,E5,4,1.0%,2
+,,,,E6,25,6.1%,2
+,,,,N1,1,0.2%,2
+,,,,N2,5,1.2%,2
+,,,,N3,3,0.7%,2
+,,,,N4,4,1.0%,2
+,,,,U1,36,8.8%,2
+,,,,(...),NA,NA,2
+,,,,,,,2
+3,monitoreo,character,0 (0.0%),M1,39,9.6%,3
+,,,,M2,46,11.3%,3
+,,,,M3,51,12.5%,3
+,,,,M4,60,14.7%,3
+,,,,M5,58,14.3%,3
+,,,,M6,44,10.8%,3
+,,,,M7,58,14.3%,3
+,,,,M8,51,12.5%,3
+,,,,,,,3
+4,n_registro,numeric,0 (0.0%),"[1, 9]",407,,4
+,,,,,,,4
+5,order,character,0 (0.0%),Accipitriformes,39,9.6%,5
+,,,,Apodiformes,12,2.9%,5
+,,,,Charadriiformes,19,4.7%,5
+,,,,Columbiformes,67,16.5%,5
+,,,,Falconiformes,16,3.9%,5
+,,,,Galliformes,28,6.9%,5
+,,,,Passeriformes,185,45.5%,5
+,,,,Piciformes,27,6.6%,5
+,,,,Strigiformes,14,3.4%,5
+,,,,,,,5
+6,family,character,0 (0.0%),Accipitridae,34,8.4%,6
+,,,,Cathartidae,5,1.2%,6
+,,,,Charadriidae,19,4.7%,6
+,,,,Columbidae,67,16.5%,6
+,,,,Falconidae,16,3.9%,6
+,,,,Fringillidae,16,3.9%,6
+,,,,Furnariidae,8,2.0%,6
+,,,,Hirundinidae,1,0.2%,6
+,,,,Icteridae,42,10.3%,6
+,,,,Mimidae,1,0.2%,6
+,,,,(...),NA,NA,6
+,,,,,,,6
+7,species,character,0 (0.0%),Anairetes parulus,4,1.0%,7
+,,,,Aphrastura spinicauda,4,1.0%,7
+,,,,Bubo magellanicus,3,0.7%,7
+,,,,Callipepla californica,28,6.9%,7
+,,,,Colaptes pitius,24,5.9%,7
+,,,,Colorhamphus parvirostris,2,0.5%,7
+,,,,Columba livia,5,1.2%,7
+,,,,Columbina picui,28,6.9%,7
+,,,,Curaeus curaeus,32,7.9%,7
+,,,,Diuca diuca,3,0.7%,7
+,,,,(...),NA,NA,7
+,,,,,,,7
+8,individualCount,numeric,0 (0.0%),"[1, 30]",407,,8
+,,,,,,,8
+9,establishmentMeans,character,0 (0.0%),introduced,33,8.1%,9
+,,,,native,374,91.9%,9
+,,,,,,,9
+10,eventDate,date,0 (0.0%),2019-12-27,39,9.6%,10
+,,,,2020-01-25,46,11.3%,10
+,,,,2020-02-29,51,12.5%,10
+,,,,2020-03-28,60,14.7%,10
+,,,,2020-05-01,58,14.3%,10
+,,,,2020-06-01,44,10.8%,10
+,,,,2020-08-28,58,14.3%,10
+,,,,2020-10-01,51,12.5%,10
+,,,,,,,10
+11,metodo,character,0 (0.0%),E,69,17.0%,11
+,,,,N,13,3.2%,11
+,,,,U,325,79.9%,11
+,,,,,,,11
+12,origen,character,0 (0.0%),introducida,33,8.1%,12
+,,,,nativa,374,91.9%,12
+,,,,,,,12
+13,nombre_elton,character,0 (0.0%),Anairetes parulus,4,1.0%,13
+,,,,Aphrastura spinicauda,4,1.0%,13
+,,,,Asthenes humicola,2,0.5%,13
+,,,,Bubo magellanicus,3,0.7%,13
+,,,,Buteo polyosoma,3,0.7%,13
+,,,,Callipepla californica,28,6.9%,13
+,,,,Carduelis barbata,16,3.9%,13
+,,,,Colaptes pitius,24,5.9%,13
+,,,,Colorhamphus parvirostris,2,0.5%,13
+,,,,Columba livia,5,1.2%,13
+,,,,(...),NA,NA,13
+,,,,,,,13
+14,English,character,0 (0.0%),American Kestrel,7,1.7%,14
+,,,,Andean Condor,5,1.2%,14
+,,,,Austral Blackbird,32,7.9%,14
+,,,,Austral Pygmy-owl,9,2.2%,14
+,,,,Austral Thrush,36,8.8%,14
+,,,,Barn Owl,2,0.5%,14
+,,,,Black-chested Buzzard-eagle,15,3.7%,14
+,,,,Black-chinned Siskin,16,3.9%,14
+,,,,California Quail,28,6.9%,14
+,,,,Chilean Flicker,24,5.9%,14
+,,,,(...),NA,NA,14
+,,,,,,,14
+15,inv,numeric,0 (0.0%),"[0, 100]",407,,15
+,,,,,,,15
+16,vend,numeric,0 (0.0%),"[0, 100]",407,,16
+,,,,,,,16
+17,scav,numeric,0 (0.0%),0,393,96.6%,17
+,,,,50,9,2.2%,17
+,,,,100,5,1.2%,17
+,,,,,,,17
+18,fruit,numeric,0 (0.0%),0,316,77.6%,18
+,,,,10,25,6.1%,18
+,,,,20,8,2.0%,18
+,,,,50,54,13.3%,18
+,,,,100,4,1.0%,18
+,,,,,,,18
+19,nect,numeric,0 (0.0%),0,363,89.2%,19
+,,,,30,32,7.9%,19
+,,,,100,12,2.9%,19
+,,,,,,,19
+20,seed,numeric,0 (0.0%),"[0, 100]",407,,20
+,,,,,,,20
+21,certeza,character,0 (0.0%),A,384,94.3%,21
+,,,,B,17,4.2%,21
+,,,,C,3,0.7%,21
+,,,,D1,3,0.7%,21
+,,,,,,,21
+22,grupo,character,0 (0.0%),Carroñera,14,3.4%,22
+,,,,Depredadora de vertebrados,48,11.8%,22
+,,,,Frugívora/nectarívora,16,3.9%,22
+,,,,Granívora,124,30.5%,22
+,,,,Insectívora,205,50.4%,22
+,,,,,,,22

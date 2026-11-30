@@ -1,0 +1,35 @@
+occurrenceID,tipo_fase,fase,punto,ambiente,mes,eventDate,especie,identificada,alimentacion,occurrenceRemarks
+MMA:GEFMONT:ALM:LB:PLA_5,Línea base,LB,PLA_5,Plantación de almendros,2019-11,2019-11-07,Histiotus macrotus,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:PLA_3,Línea base,LB,PLA_3,Plantación de almendros,2019-11,2019-11-07,Lasiurus varius,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:PLA_4,Línea base,LB,PLA_4,Plantación de almendros,2019-11,2019-11-07,Tadarida brasiliensis,TRUE,TRUE,Pasada|Alimentación|Comunicación
+MMA:GEFMONT:ALM:MM1:TBO_2,Monitoreo mensual,MM1,TBO_2,Bosque,2020-01,2020-01-02,Chiroptera,FALSE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM2:TVA_1,Monitoreo mensual,MM2,TVA_1,Plantación de almendros,2020-01,2020-01-28,Chiroptera,FALSE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM7:TVA_1,Monitoreo mensual,MM7,TVA_1,Plantación de almendros,2020-10,2020-10-02,Tadarida brasiliensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM3:TBO_2,Monitoreo mensual,MM3,TBO_2,Bosque,2020-02,2020-02-27,Chiroptera,FALSE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:PLA_1,Línea base,LB,PLA_1,Plantación de almendros,2019-11,2019-11-05,Tadarida brasiliensis,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:PLA_2,Línea base,LB,PLA_2,Plantación de almendros,2019-11,2019-11-05,Lasiurus varius,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM1:TVA_1,Monitoreo mensual,MM1,TVA_1,Plantación de almendros,2020-01,2020-01-02,Chiroptera,FALSE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:BOS_6,Línea base,LB,BOS_6,Bosque,2019-10,2019-10,Histiotus macrotus,TRUE,FALSE,NA
+MMA:GEFMONT:ALM:LB:BOS_3,Línea base,LB,BOS_3,Bosque,2019-10,2019-10-16,Tadarida brasiliensis,TRUE,FALSE,Acercamiento
+MMA:GEFMONT:ALM:LB:BOS_2,Línea base,LB,BOS_2,Bosque,2019-10,2019-10-15,Myotis chiloensis,TRUE,TRUE,Pasada|Alimentación
+MMA:GEFMONT:ALM:MM7:TBO_2,Monitoreo mensual,MM7,TBO_2,Bosque,2020-10,2020-10-02,Lasiurus varius,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:BOS_5,Línea base,LB,BOS_5,Bosque,2019-10,2019-10-16,Myotis chiloensis,TRUE,TRUE,Pasada|Alimentación
+MMA:GEFMONT:ALM:MM7:TBO_3,Monitoreo mensual,MM7,TBO_3,Bosque,2020-10,2020-10-02,Myotis chiloensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:BOS_4,Línea base,LB,BOS_4,Bosque,2019-10,2019-10-16,Lasiurus varius,TRUE,TRUE,Pasada|Alimentación
+MMA:GEFMONT:ALM:MM7:TBO_4,Monitoreo mensual,MM7,TBO_4,Bosque,2020-10,2020-10-02,Lasiurus villosissimus,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM7:TBO_5,Monitoreo mensual,MM7,TBO_5,Bosque,2020-10,2020-10-02,Tadarida brasiliensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM7:TBO_6,Monitoreo mensual,MM7,TBO_6,Bosque,2020-10,2020-10-02,Chiroptera,FALSE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM4:TVA_1,Monitoreo mensual,MM4,TVA_1,Plantación de almendros,2020-05,2020-05-01,Tadarida brasiliensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM5:TBO_1,Monitoreo mensual,MM5,TBO_1,Bosque,2020-06,2020-06-01,Myotis chiloensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM3:TVA_1,Monitoreo mensual,MM3,TVA_1,Plantación de almendros,2020-02,2020-02-27,Chiroptera,FALSE,TRUE,Alimentación
+MMA:GEFMONT:ALM:MM4:TBO_2,Monitoreo mensual,MM4,TBO_2,Bosque,2020-05,2020-05-01,Myotis chiloensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:MIX_5,Línea base,LB,MIX_5,Vegetación mixta,2019-10,2019-10-18,Lasiurus varius,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:MIX_4,Línea base,LB,MIX_4,Vegetación mixta,2019-10,2019-10-18,Tadarida brasiliensis,TRUE,TRUE,Pasada|Alimentación
+MMA:GEFMONT:ALM:MM4:TBO_4,Monitoreo mensual,MM4,TBO_4,Bosque,2020-05,2020-05-01,Histiotus macrotus,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:MIX_6,Línea base,LB,MIX_6,Vegetación mixta,2019-10,2019-10,Histiotus macrotus,TRUE,FALSE,NA
+MMA:GEFMONT:ALM:MM4:TBO_3,Monitoreo mensual,MM4,TBO_3,Bosque,2020-05,2020-05-01,Tadarida brasiliensis,TRUE,TRUE,Alimentación
+MMA:GEFMONT:ALM:LB:MIX_1,Línea base,LB,MIX_1,Vegetación mixta,2019-10,2019-10-17,Tadarida brasiliensis,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:MIX_3,Línea base,LB,MIX_3,Vegetación mixta,2019-10,2019-10-18,Myotis chiloensis,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:BOS_1,Línea base,LB,BOS_1,Bosque,2019-10,2019-10-15,Tadarida brasiliensis,TRUE,FALSE,Pasada
+MMA:GEFMONT:ALM:LB:MIX_2,Línea base,LB,MIX_2,Vegetación mixta,2019-10,2019-10-17,Myotis chiloensis,TRUE,TRUE,Pasada|Alimentación
+MMA:GEFMONT:ALM:MM2:TBO_2,Monitoreo mensual,MM2,TBO_2,Bosque,2020-01,2020-01-28,Tadarida brasiliensis,TRUE,TRUE,Alimentación

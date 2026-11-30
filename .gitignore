@@ -3,3 +3,6 @@
 .RData
 .Ruserdata
 informe/*_files/
+desktop.ini
+**/desktop.ini
+datos/crudo/BirdFuncDat.txt

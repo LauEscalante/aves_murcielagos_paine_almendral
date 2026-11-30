@@ -1,0 +1,9 @@
+monitoreo,fecha_ave,monitoreo_mur,dias_de_diferencia,registros,con_alimentacion
+M5,2020-05-01,MM4,0,4,4
+M6,2020-06-01,MM5,0,1,1
+M1,2019-12-27,MM1,6,2,2
+M2,2020-01-25,MM2,3,2,2
+M8,2020-10-01,MM7,1,6,6
+M4,2020-03-28,NA,NA,NA,NA
+M7,2020-08-28,NA,NA,NA,NA
+M3,2020-02-29,MM3,-2,2,2
