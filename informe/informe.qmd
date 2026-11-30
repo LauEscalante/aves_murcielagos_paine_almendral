@@ -1,0 +1,250 @@
+---
+title: "Aves y murciélagos en un huerto de Paine: qué cambia con las estaciones y quién cumple cada función"
+subtitle: "Proyecto final, Visualización de datos medioambientales con R (AGP3141)"
+author: "Laura Escalante"
+date: last-modified
+date-format: long
+lang: es
+bibliography: referencias.bib
+toc: true
+toc-title: "Contenido"
+format:
+  html:
+    embed-resources: true
+    theme: cosmo
+    code-fold: true
+    code-summary: "Ver código"
+    code-tools: true
+    lightbox: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| include: false
+library(tidyverse)
+library(here)
+library(knitr)
+
+# Formato con coma decimal
+fmt <- function(x, d = 0) format(round(x, d), decimal.mark = ",", nsmall = d)
+pct <- function(x, d = 0) paste0(fmt(100 * x, d), " %")
+
+# Todo lo que se muestra sale de los archivos que dejaron los scripts 01 a 11
+leer <- function(...) read_csv(here(...), show_col_types = FALSE)
+
+aves        <- leer("datos", "procesado", "aves_con_dieta.csv")
+tab_modelo  <- leer("resultados", "modelo_granivoras_estacion.csv")
+remuestreo  <- leer("resultados", "granivoras_otono_invierno_remuestreo.csv")
+dieta_ic    <- leer("resultados", "grupos_dieta_ic_por_monitoreo.csv")
+clima       <- leer("resultados", "clima_30_dias_previos_por_monitoreo.csv")
+mur_pres    <- leer("resultados", "murcielagos_presencia_por_ambiente.csv")
+mur_alim    <- leer("resultados", "murcielagos_alimentacion_por_ambiente.csv")
+union_am    <- leer("resultados", "union_aves_murcielagos_por_fecha.csv")
+
+total_ind <- sum(aves$individualCount)
+n_esp     <- n_distinct(aves$species)
+n_mon     <- n_distinct(aves$monitoreo)
+
+# Proporción agrupada de un grupo de dieta en un conjunto de monitoreos
+agrupar <- function(grp, mons) {
+  d <- dieta_ic |> filter(grupo == grp, monitoreo %in% mons)
+  sum(d$n) / sum(d$total)
+}
+gran_otono    <- agrupar("Granívora", c("M4", "M5"))
+gran_invierno <- agrupar("Granívora", c("M6", "M7"))
+ins_otono     <- agrupar("Insectívora", c("M4", "M5"))
+ins_invierno  <- agrupar("Insectívora", c("M6", "M7"))
+
+m_todos <- tab_modelo |> filter(modelo == "Todos los puntos")
+m_sin   <- tab_modelo |> filter(modelo == "Sin el punto U10")
+b_todos <- remuestreo |> filter(analisis == "Todos los puntos")
+b_sin   <- remuestreo |> filter(analisis == "Sin el punto U10")
+
+# Hallazgo 2
+ind_intro      <- sum(aves$individualCount[aves$origen == "introducida"])
+esp_intro      <- n_distinct(aves$species[aves$origen == "introducida"])
+intro_no_gran  <- sum(aves$origen == "introducida" & aves$grupo != "Granívora")
+ins_esp        <- n_distinct(aves$species[aves$grupo == "Insectívora"])
+ins_intro      <- sum(aves$grupo == "Insectívora" & aves$origen == "introducida")
+dep_esp        <- n_distinct(aves$species[aves$grupo == "Depredadora de vertebrados"])
+dep_ind        <- sum(aves$individualCount[aves$grupo == "Depredadora de vertebrados"])
+paloma_ind     <- sum(aves$individualCount[aves$species == "Columba livia"])
+paloma_puntos  <- paste(sort(unique(aves$punto[aves$species == "Columba livia"])), collapse = ", ")
+
+# Hallazgo 3
+mur_plantacion   <- sum(mur_pres[["Plantación de almendros"]])
+mur_mensual      <- mur_alim |> filter(tipo_fase == "Monitoreo mensual")
+mur_mens_total   <- sum(mur_mensual$registros_alimentacion)
+mur_mens_plant   <- sum(mur_mensual$registros_alimentacion[mur_mensual$ambiente == "Plantación de almendros"])
+n_union          <- sum(!is.na(union_am$monitoreo_mur))
+
+temp <- function(m) fmt(clima$temp_media[clima$monitoreo == m], 1)
+```
+
+## Resumen
+
+Un huerto de paltos y almendros en Paine (Región Metropolitana) se visitó ocho veces entre diciembre de 2019 y octubre de 2020 para contar aves, y también se registraron murciélagos en el mismo predio. Estos datos muestran tres cosas:
+
+1. **Las aves cambian con la estación.** En otoño, cerca del `r pct(gran_otono)` de las aves de la plantación come sobre todo semillas (granívoras). En invierno baja a `r pct(gran_invierno)`, y las aves que comen sobre todo insectos pasan de `r pct(ins_otono)` a `r pct(ins_invierno)`. El cambio se mantiene si se saca el punto donde estaban las palomas.
+2. **Cada función la cumplen aves distintas.** Las `r ins_esp` especies de aves insectívoras son todas nativas. Las únicas dos especies introducidas, que suman el `r pct(ind_intro / total_ind)` de los individuos, comen sobre todo semillas.
+3. **Los murciélagos usan la plantación para alimentarse.** `r mur_plantacion` de las 4 especies identificadas en la línea base aparecen en los almendros, y hay registros de alimentación en ese ambiente.
+
+Todo esto describe qué hay y cuándo. No se midieron plagas ni presas, así que no se puede decir si estas aves y murciélagos las controlan. Los límites del estudio están en la sección [Qué no dice este análisis](#limites).
+
+## Pregunta
+
+**¿Cómo cambia la comunidad de aves del huerto a lo largo del año, y qué aves y murciélagos podrían aportar al control de plagas?**
+
+El Proyecto GEF Montaña del Ministerio del Medio Ambiente fomenta el control de plagas con fauna nativa en predios agrícolas. Este informe usa los datos públicos de uno de esos predios, El Almendral [@alvarado2021; @fernandez2021], con licencia CC BY 4.0.
+
+## Los datos
+
+El conjunto de aves tiene `r total_ind` individuos de `r n_esp` especies, registrados en `r n_mon` monitoreos. Se usaron tres métodos de muestreo (@tbl-metodos), y las fechas de cada monitoreo están en la @tbl-monitoreos.
+
+Para cada especie se sumó información externa:
+
+- **Dieta:** porcentaje de la dieta de cada especie según EltonTraits [@wilman2014]. Se agrupó cada ave según lo que más come (granívora, insectívora, depredadora de vertebrados, etc.).
+- **Clima:** temperatura y lluvia diaria de la estación El Milagro, en Buin, a unos 12 km del predio [@inia].
+- **Murciélagos:** registros por detección de sonido en el mismo predio [@fernandez2021].
+
+::: {.callout-note}
+## Cómo leer las comparaciones
+El esfuerzo de muestreo cambió durante el estudio: hasta el tercer monitoreo se contaba en un radio de 200 m durante 10 minutos, y desde el cuarto en 50 m durante 5 minutos. Por eso, las comparaciones entre estaciones usan solo los monitoreos M4 a M7, que tienen el mismo esfuerzo, y los puntos de conteo dentro de la plantación (método U).
+:::
+
+::: {.panel-tabset}
+
+### Por método
+
+```{r}
+#| label: tbl-metodos
+#| tbl-cap: "Registros, individuos, especies y monitoreos por método de muestreo."
+aves |>
+  mutate(metodo = case_when(
+    metodo == "U" ~ "U: aves no rapaces, dentro de la plantación",
+    metodo == "E" ~ "E: rapaces diurnas, borde plantación-bosque",
+    metodo == "N" ~ "N: rapaces nocturnas, con playback",
+    TRUE ~ metodo
+  )) |>
+  group_by(metodo) |>
+  summarise(registros = n(),
+            individuos = sum(individualCount),
+            especies = n_distinct(species),
+            monitoreos = n_distinct(monitoreo),
+            .groups = "drop") |>
+  kable(col.names = c("Método", "Registros", "Individuos", "Especies", "Monitoreos"))
+```
+
+### Por monitoreo
+
+```{r}
+#| label: tbl-monitoreos
+#| tbl-cap: "Fecha, individuos y especies registradas en cada monitoreo (todos los métodos)."
+aves |>
+  group_by(monitoreo) |>
+  summarise(fecha = as.character(min(as.Date(eventDate))),
+            individuos = sum(individualCount),
+            especies = n_distinct(species),
+            .groups = "drop") |>
+  arrange(fecha) |>
+  kable(col.names = c("Monitoreo", "Fecha", "Individuos", "Especies"))
+```
+
+:::
+
+## Hallazgo 1: en invierno hay menos aves granívoras
+
+En los puntos de conteo dentro de la plantación, la proporción de aves granívoras es alta entre M3 y M5 (otoño) y cae en M6 y M7 (invierno). Las aves insectívoras hacen lo contrario (@fig-dieta).
+
+![Porcentaje de las aves de la plantación que son granívoras o insectívoras en cada monitoreo (método U). Las barras son el intervalo de confianza del 95 %. Dieta según EltonTraits.](../figuras/07_grupos_dieta_ic.png){#fig-dieta fig-alt="Gráfico de puntos con barras de error. Las granívoras suben de cerca de 34 % en M1 a cerca de 61 % en M5 y bajan a 22 % en M6 y 17 % en M7. Las insectívoras muestran el patrón contrario y llegan a 73 % en M6."}
+
+Con los monitoreos de igual esfuerzo, las granívoras pasan de `r pct(gran_otono)` en otoño (M4 y M5) a `r pct(gran_invierno)` en invierno (M6 y M7). Como los mismos 10 puntos se visitaron en todos los monitoreos, las aves de un mismo punto no son independientes, así que el análisis cuenta cada punto como una unidad. Hay dos formas de verlo:
+
+- **Modelo estadístico:** en invierno, las probabilidades de que un ave sea granívora son `r fmt(m_todos$razon_de_odds, 2)` veces las de otoño (intervalo de confianza del 95 %: `r fmt(m_todos$ic_inf, 2)` a `r fmt(m_todos$ic_sup, 2)`). Dicho simple, hay unas `r fmt(1 / m_todos$razon_de_odds, 1)` veces menos granívoras.
+- **Remuestreo por puntos:** la diferencia entre otoño e invierno es de `r fmt(100 * b_todos$diferencia, 0)` puntos porcentuales (intervalo: `r fmt(100 * b_todos$ic_inf, 0)` a `r fmt(100 * b_todos$ic_sup, 0)`).
+
+Ese resultado no depende de las palomas. Todas las palomas domésticas (*Columba livia*, `r paloma_ind` individuos) se registraron en el punto `r paloma_puntos`. Sin ese punto, el cambio sigue ahí aunque es algo menor: unas `r fmt(1 / m_sin$razon_de_odds, 1)` veces menos granívoras en invierno, y una diferencia de `r fmt(100 * b_sin$diferencia, 0)` puntos porcentuales (intervalo: `r fmt(100 * b_sin$ic_inf, 0)` a `r fmt(100 * b_sin$ic_sup, 0)`).
+
+![Porcentaje de granívoras en cada punto de muestreo, otoño (M4 y M5) e invierno (M6 y M7). Cada línea une un mismo punto, y el tamaño del círculo indica cuántas aves se contaron.](../figuras/11_granivoras_por_punto_estacion.png){#fig-puntos fig-alt="Gráfico de puntos unidos por líneas grises entre otoño e invierno. La mayoría de los puntos baja en invierno."}
+
+### ¿Por qué ocurre?
+
+Este análisis muestra que el cambio existe, no su causa. Estación y temperatura van juntas: la temperatura media de los 30 días previos fue de `r temp("M4")` °C en M4 y `r temp("M5")` °C en M5, y bajó a `r temp("M6")` °C en M6 y `r temp("M7")` °C en M7 (@fig-clima). Con solo ocho monitoreos no se puede separar el efecto de la temperatura de otros cambios de la estación, como la disponibilidad de semillas o de insectos.
+
+![Temperatura media y lluvia diaria en la estación El Milagro (Buin). Las líneas punteadas marcan la fecha de cada monitoreo.](../figuras/08_clima_monitoreos.png){#fig-clima fig-alt="Dos paneles. Arriba, la temperatura diaria baja de cerca de 20 °C en verano a cerca de 10 °C en invierno. Abajo, la lluvia diaria, con pocos días con lluvia."}
+
+## Hallazgo 2: cada función la cumplen aves distintas
+
+Si se piensa en el control de plagas, importa quién aporta cada función. Según su dieta, las aves del huerto se reparten así (@tbl-funciones):
+
+```{r}
+#| label: tbl-funciones
+#| tbl-cap: "Especies e individuos por grupo de dieta y origen (todos los métodos y monitoreos)."
+aves |>
+  group_by(grupo, origen) |>
+  summarise(especies = n_distinct(species),
+            individuos = sum(individualCount),
+            .groups = "drop") |>
+  arrange(grupo, origen) |>
+  kable(col.names = c("Grupo de dieta", "Origen", "Especies", "Individuos"))
+```
+
+- **Insectívoras:** son `r ins_esp` especies, y ninguna es introducida (`r ins_intro` registros de origen introducido).
+- **Introducidas:** son `r esp_intro` especies (la paloma doméstica y la codorniz californiana) con el `r pct(ind_intro / total_ind)` de los individuos. `r if (intro_no_gran == 0) "Las dos comen sobre todo semillas." else "No todas comen sobre todo semillas."`
+- **Depredadoras de vertebrados:** son `r dep_esp` especies (`r dep_ind` individuos). Son las que, por su dieta, podrían comer roedores.
+
+Esto indica quién **podría** aportar al control de plagas, y no quién lo hace. La dieta de cada especie viene de la literatura científica, y no de lo que estas aves comen en el huerto. No hay datos de qué presas consumen ni de cuántas plagas hay.
+
+## Hallazgo 3: los murciélagos usan la plantación para alimentarse
+
+En el mismo predio se registraron murciélagos nativos por detección de sonido, en tres ambientes: bosque, vegetación mixta y plantación de almendros (@fig-murcielagos).
+
+![Murciélagos por ambiente en la línea base (octubre y noviembre de 2019). El color indica si la especie estuvo presente, si se la registró alimentándose o si no se detectó. Son registros de presencia, no de abundancia.](../figuras/12_murcielagos_por_ambiente.png){#fig-murcielagos fig-alt="Mapa de calor con cuatro especies de murciélagos y tres ambientes. Tres especies aparecen en los tres ambientes. Myotis chiloensis no se detectó en la plantación de almendros."}
+
+- **Especies en la plantación:** `r mur_plantacion` de las 4 especies identificadas en la línea base aparecen en los almendros. *Myotis chiloensis* solo se detectó en el bosque y en la vegetación mixta.
+- **Alimentación:** en los monitoreos mensuales hay `r mur_mens_total` registros con alimentación, `r mur_mens_plant` de ellos en la plantación de almendros.
+
+Como los códigos de los puntos de murciélagos y de aves no coinciden (ninguno de los 24 sitios de murciélagos corresponde a un punto de aves), los dos conjuntos se unen por fecha. `r n_union` de los `r n_mon` monitoreos de aves tienen un monitoreo de murciélagos con menos de una semana de diferencia (@tbl-union).
+
+```{r}
+#| label: tbl-union
+#| tbl-cap: "Monitoreos de aves y monitoreo de murciélagos más cercano en fecha (hasta 7 días de diferencia). NA: no hubo monitoreo de murciélagos."
+union_am |>
+  arrange(fecha_ave) |>
+  kable(col.names = c("Monitoreo de aves", "Fecha", "Monitoreo de murciélagos",
+                      "Días de diferencia", "Registros", "Con alimentación"))
+```
+
+::: {.callout-warning}
+## Cómo no leer este resultado
+Todos los registros mensuales de murciélagos incluyen alimentación, así que ese dato no permite comparar cuánto se alimentan en cada ambiente ni entre meses. Tampoco son abundancias. Lo que sí muestra es que usan la plantación para alimentarse. Que lo hagan no significa que controlen plagas: en este estudio no se midieron insectos.
+:::
+
+## Qué no dice este análisis {#limites}
+
+- **No hay datos de plagas ni de presas.** La dieta es la de cada especie en general, según EltonTraits, y no lo que comen en este huerto.
+- **El cambio de otoño a invierno no tiene causa demostrada.** La temperatura y la estación van juntas, y con ocho monitoreos no se pueden separar.
+- **El esfuerzo cambió.** Por eso se comparan solo los monitoreos M4 a M7, con igual esfuerzo. La riqueza de especies de M7 y M8 es un mínimo, porque en esos monitoreos la cobertura de muestreo fue más baja (cerca de 85 %).
+- **El clima viene de una estación a unos 12 km del predio.** Sirve como contexto, no para medir lo que pasó dentro del huerto.
+- **Los murciélagos son solo presencia.** Hay pocos registros y algunos solo llegan a nivel de orden.
+- **Las coordenadas de los puntos no son públicas.** Los autores las reservaron, por lo que no se hizo ningún análisis espacial.
+
+## Conclusión
+
+La comunidad de aves del huerto cambia entre otoño e invierno: las granívoras bajan mucho y las insectívoras suben, y el cambio se mantiene sin las palomas. Las funciones se reparten entre grupos distintos, ya que las insectívoras son todas nativas y las especies introducidas son granívoras. Los murciélagos, por su parte, usan la plantación para alimentarse. Todo esto muestra qué fauna podría aportar al control de plagas, y el siguiente paso sería medir directamente las plagas y las presas.
+
+## Cómo reproducir este informe {.unnumbered}
+
+El repositorio con los datos, los scripts (01 a 11) y las instrucciones completas está en [github.com/LauEscalante/aves_paine_almendral](https://github.com/LauEscalante/aves_paine_almendral). Los pasos están en el archivo `README.md`.
+
+## Uso de inteligencia artificial {.unnumbered}
+
+Este proyecto se hizo con apoyo de Claude (Anthropic) para revisar y corregir código.
+
+## Referencias {.unnumbered}
+
+::: {#refs}
+:::
