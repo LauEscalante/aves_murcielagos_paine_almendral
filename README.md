@@ -4,9 +4,11 @@ Proyecto final del curso *Visualización de datos medioambientales con R* (AGP31
 
 **Aves y murciélagos en un huerto de Paine: qué cambia con las estaciones y quién cumple cada función.** Análisis reproducible de datos públicos de un predio de paltos y almendros (El Almendral, Paine, Región Metropolitana, Chile), con un informe narrativo en Quarto para público general.
 
-- **Informe:** `informe/informe.qmd` (HTML: `informe/informe.html`)
-- **Página web:** pendiente (GitHub Pages)
+- **Informe:** `informe/informe.qmd` (HTML publicado: `docs/informe/informe.html`)
+- **Página web:** <https://lauescalante.github.io/aves_paine_almendral/informe/informe.html>
 - **DOI del repositorio (Zenodo):** pendiente
+
+El repositorio se llama `aves_paine_almendral` porque el proyecto partió con las aves. Después se sumaron el clima y los murciélagos.
 
 **Los datos son reales y no fueron generados por mí ni por IA.** Pertenecen a sus autores y se usan con fines académicos.
 
@@ -43,8 +45,8 @@ Límites: no hay datos de plagas ni de presas, la dieta es la de cada especie en
    - `occurrence_murcielagos.txt` (murciélagos, GBIF)
    - `clima_inia_el_milagro_diario.xlsx` (clima, INIA)
    - `BirdFuncDat.txt` (dieta, EltonTraits)
-5. Ejecutar en orden los scripts de `scripts/`, del `01` al `11` (ver la lista abajo).
-6. Instalar Quarto (versión 1.4 o superior) y renderizar el informe: `quarto render informe/informe.qmd`.
+5. Ejecutar en orden los scripts de `scripts/`, del `01` al `14` (ver la lista abajo). Si la validación (`05`) falla, el script se detiene con un error.
+6. Instalar Quarto (versión 1.4 o superior) y renderizar el informe: `quarto render` desde la raíz del proyecto. El HTML queda en `docs/informe/`.
 
 Versiones de R y de los paquetes: `renv.lock` y `resultados/session_info.txt`. El remuestreo usa `set.seed(2026)`, por lo que los resultados se repiten.
 
@@ -60,37 +62,64 @@ aves_paine_almendral/
 ├── resultados/         tablas de resultados generadas por los scripts
 ├── figuras/            gráficos generados en el análisis
 ├── informe/            informe en Quarto (informe.qmd) y bibliografía
+├── docs/               informe publicado en GitHub Pages (HTML y figuras)
 ├── renv/ y renv.lock   entorno de paquetes
 └── aves_paine_almendral.Rproj
 ```
 
 ## Scripts
 
+Los scripts siguen el orden del flujo de trabajo: primero se ingresa y limpia cada fuente por separado (`01` a `04`), luego se validan todas las fuentes (`05`), se revisan los datos ausentes (`06`) y recién después se analiza (`07` a `14`). Cada script indica al inicio qué lee, qué guarda y qué paquetes necesita.
+
 | Script | Qué hace |
 |---|---|
-| `01_limpieza.R` | Lectura, chequeos y limpieza de los datos crudos de aves |
-| `02_datos_ausentes.R` | Resumen y visualización de datos ausentes |
-| `03_hallazgos.R` | Primera versión de tres figuras (dominancia, introducidas por monitoreo, rapaces). Quedó del primer borrador y no se usa en el informe final |
-| `04_eventos.R` | Separa el `eventID`, une la tabla de eventos con las ocurrencias (`left_join` y `anti_join`) y grafica el esfuerzo de muestreo |
-| `05_group_by_nest.R` | Agrupa por monitoreo con `nest()` y `map()`, calcula `prop.test()` y grafica la proporción de introducidas con su intervalo de confianza |
-| `06_validacion.R` | Validación de la tabla limpia de aves (`validar_aves()`) |
-| `07_rasgos_dieta.R` | Une las aves con los rasgos de dieta de EltonTraits, las clasifica en grupos y calcula la proporción por monitoreo con su intervalo de confianza |
-| `08_clima.R` | Lee el clima diario de la estación El Milagro (INIA) y resume los 30 días previos a cada monitoreo |
-| `09_modelo_estacional.R` | Modelo mixto y remuestreo por puntos para granívoras entre otoño e invierno, y rarefacción de especies |
-| `10_murcielagos.R` | Valida y limpia los registros de murciélagos, y los une con los monitoreos de aves por fecha |
-| `11_diccionarios.R` | Genera el diccionario de datos de las tablas procesadas |
+| `01_limpieza_aves.R` | Ingresa y limpia las aves: separa el `occurrenceID` en punto, monitoreo y registro, y agrega el método y el origen |
+| `02_limpieza_clima.R` | Ingresa y limpia el clima diario de la estación El Milagro (INIA) |
+| `03_limpieza_murcielagos.R` | Ingresa y limpia los registros de murciélagos: especie, ambiente y alimentación |
+| `04_limpieza_dieta.R` | Une las aves con los rasgos de dieta de EltonTraits y las clasifica en grupos de dieta |
+| `05_validacion.R` | Valida las cuatro fuentes, en datos crudos y en procesados, con criterios estructurales, de contenido y de dominio. Incluye una prueba con errores puestos a propósito |
+| `06_datos_ausentes.R` | Cuenta los datos ausentes de cada fuente y los resume en una tabla y en mapas de faltantes |
+| `07_eventos.R` | Une la tabla de eventos con las ocurrencias (`left_join` y `anti_join`) y grafica el esfuerzo de muestreo |
+| `08_hallazgos_exploratorios.R` | Exploración inicial: especies dominantes, introducidas por monitoreo y rapaces |
+| `09_group_by_nest.R` | Agrupa por monitoreo con `nest()` y `map()`, calcula `prop.test()` y grafica la proporción de introducidas con su intervalo de confianza |
+| `10_dieta_por_monitoreo.R` | Proporción de granívoras e insectívoras por monitoreo, con intervalo de confianza |
+| `11_clima_por_monitoreo.R` | Resume el clima de los 30 días previos a cada monitoreo y lo grafica |
+| `12_modelo_estacional.R` | Modelo mixto y remuestreo por puntos para granívoras entre otoño e invierno, y rarefacción de especies |
+| `13_murcielagos.R` | Presencia y alimentación de murciélagos por ambiente, y unión con los monitoreos de aves por fecha |
+| `14_diccionarios.R` | Genera el diccionario de datos de las tablas procesadas y guarda las versiones de R y de los paquetes |
 
-Los números de las figuras en `figuras/` no siempre coinciden con los del script que las genera.
+Los números de las figuras en `figuras/` no coinciden con los de los scripts que las generan.
+
+## Pilares de reproducibilidad
+
+| Pilar | Cómo se cumple en este proyecto |
+|---|---|
+| Control de versiones | Git y GitHub, con commits de mensaje descriptivo |
+| Programación literaria | Informe en Quarto (`informe/informe.qmd`) que lee los resultados de `resultados/` |
+| Documentación | Este README, comentarios en cada script y diccionarios de datos |
+| Datos FAIR | Datos con DOI y licencia CC BY 4.0 de origen, diccionarios de variables y DOI del repositorio (pendiente) |
+| Entornos | `renv` (`renv.lock`) |
 
 ## Validación de los datos
 
-| Tabla | Dónde | Qué se comprueba |
-|---|---|---|
-| Aves, limpia | `06_validacion.R` | Validación estructural y de contenido de la tabla limpia (`validar_aves()`) |
-| Rasgos de dieta | `07_rasgos_dieta.R` | Ninguna especie queda sin rasgos (`anti_join()` y `stopifnot()`) |
-| Clima | `08_clima.R` | 731 días, sin fechas repetidas, y se cuentan los días sin dato |
-| Murciélagos | `10_murcielagos.R` | Especies válidas, ambientes conocidos, fechas entre octubre de 2019 y octubre de 2020, un solo predio y `occurrenceID` único |
-| Unión aves y murciélagos | `10_murcielagos.R` | Cada monitoreo se une con uno solo (`stopifnot()`). Los códigos de punto no coinciden (`anti_join()`), por eso la unión es por fecha, con 7 días de tolerancia |
+Todas las fuentes se validan en `05_validacion.R`, en dos momentos: con los datos crudos, antes de limpiar, y con los datos procesados, después de limpiar. Cada criterio se imprime como OK o FALLA y es de tipo estructural (columnas, tipos, filas, duplicados), de contenido (faltantes y consistencia) o de dominio (rangos, categorías, fechas). Si alguno falla con los datos reales, el script se detiene.
+
+| Fuente | Qué se comprueba |
+|---|---|
+| Aves, crudo | Columnas esperadas, `gbifID` y `occurrenceID` únicos con su formato, conteos enteros desde 1, origen válido y fechas del estudio |
+| Aves, procesado | Método U, E o N, monitoreo M1 a M8, conteos, método igual a la letra del punto, origen coherente con `establishmentMeans`, sin pérdida de filas y N solo en M5, M7 y M8 |
+| Clima, crudo | 731 días, sin fechas repetidas, variables numéricas y fechas de 2019 y 2020 |
+| Clima, procesado | Columnas y tipos, fechas consecutivas, menos de 5 % de días sin temperatura, mínima menor o igual a media y a máxima, y rangos de temperatura y lluvia |
+| Murciélagos, crudo | Columnas, `occurrenceID` único, especies y ambientes conocidos, fechas y un solo predio |
+| Murciélagos, procesado | Sin pérdida de filas, `alimentacion` lógica, `identificada` coherente con la especie y valores dentro de lo esperado |
+| Dieta, crudo | Columnas de EltonTraits, valores numéricos entre 0 y 100 y suma de dieta cercana a 100 % |
+| Dieta, procesado | Ninguna ave sin rasgos, la unión no cambia el número de filas y todos los grupos de dieta son válidos |
+
+Además, `04_limpieza_dieta.R` se detiene si alguna especie queda sin rasgos, `07_eventos.R` comprueba que todas las observaciones pertenezcan a un evento, y `13_murcielagos.R` comprueba que cada monitoreo se una con uno solo.
+
+### Datos ausentes
+
+`06_datos_ausentes.R` guarda `resultados/datos_ausentes_resumen.csv` con los faltantes de cada columna. Las columnas completamente vacías son campos de Darwin Core que las fuentes no llenan (14 en aves y 146 en murciélagos). Los faltantes parciales son los 17 días del clima sin medición (2,3 %) y las columnas de taxonomía de los 6 registros de murciélagos sin especie. No se eliminan filas por datos ausentes.
 
 ## Fuentes de los datos y licencias
 
@@ -120,9 +149,9 @@ Los diccionarios generados automáticamente (tipos, valores faltantes y rangos) 
 | `metodo` | U, E o N (ver arriba) |
 | `origen` | `nativa` o `introducida` (traducción de `establishmentMeans`) |
 | `nombre_elton` | Nombre científico en EltonTraits (8 especies tienen otro nombre que en GBIF) |
-| `English` | Nombre en inglés según EltonTraits |
-| `inv`, `vend`, `scav`, `fruit`, `nect`, `seed` | Porcentaje de la dieta de la especie: invertebrados, vertebrados endotermos, carroña, frutos, néctar y semillas |
-| `certeza` | Certeza de la información de dieta en EltonTraits |
+| `nombre_ingles` | Nombre en inglés según EltonTraits |
+| `dieta_invertebrados`, `dieta_vertebrados`, `dieta_carrona`, `dieta_frutos`, `dieta_nectar`, `dieta_semillas` | Porcentaje de la dieta de la especie: invertebrados, vertebrados endotermos, carroña, frutos, néctar y semillas |
+| `dieta_certeza` | Certeza de la información de dieta en EltonTraits |
 | `grupo` | Grupo de dieta: el primer grupo que alcanza 50 % (carroñera, depredadora de vertebrados, insectívora, granívora, frugívora/nectarívora) o mixta |
 
 **Clima** (`datos/procesado/clima_el_milagro_diario.csv`)
@@ -148,7 +177,7 @@ Los diccionarios generados automáticamente (tipos, valores faltantes y rangos) 
 
 ## Decisiones sobre los datos
 
-- **Idioma.** Se mantienen los nombres de columna de Darwin Core (GBIF), como `species` o `eventDate`, a propósito, para que los datos se puedan comparar con GBIF. Las columnas, los scripts y los textos propios están en español.
+- **Idioma.** Se mantienen los nombres de columna de Darwin Core (GBIF), como `species` o `eventDate`, a propósito, para que los datos se puedan comparar con GBIF. Los demás nombres de columnas, de scripts y los textos propios están en español, incluidas las columnas de dieta de EltonTraits, que se renombran al leerlas.
 - **Coordenadas.** Los autores resguardaron las coordenadas (`informationWithheld`), por lo que no hay mapas ni análisis espacial.
 - **Esfuerzo.** Cambió durante el estudio. Las rapaces nocturnas (N) solo se buscaron en M5, M7 y M8. Con la tabla de eventos se distingue una visita sin aves de un monitoreo sin esfuerzo (10 eventos sin aves, en `resultados/eventos_sin_aves.csv`).
 - **Grupos de dieta.** La dieta es la de la especie en general, no la que se observó en el huerto. Con un umbral de 60 % o 70 %, más especies pasan a "mixta" (`resultados/grupos_dieta_sensibilidad_umbral.csv`).

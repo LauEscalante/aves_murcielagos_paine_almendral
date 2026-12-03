@@ -91,7 +91,7 @@ ID,Name,Type,Missings,Values,N,Prop,.row_id
 ,,,,Columba livia,5,1.2%,13
 ,,,,(...),NA,NA,13
 ,,,,,,,13
-14,English,character,0 (0.0%),American Kestrel,7,1.7%,14
+14,nombre_ingles,character,0 (0.0%),American Kestrel,7,1.7%,14
 ,,,,Andean Condor,5,1.2%,14
 ,,,,Austral Blackbird,32,7.9%,14
 ,,,,Austral Pygmy-owl,9,2.2%,14
@@ -103,27 +103,27 @@ ID,Name,Type,Missings,Values,N,Prop,.row_id
 ,,,,Chilean Flicker,24,5.9%,14
 ,,,,(...),NA,NA,14
 ,,,,,,,14
-15,inv,numeric,0 (0.0%),"[0, 100]",407,,15
+15,dieta_invertebrados,numeric,0 (0.0%),"[0, 100]",407,,15
 ,,,,,,,15
-16,vend,numeric,0 (0.0%),"[0, 100]",407,,16
+16,dieta_vertebrados,numeric,0 (0.0%),"[0, 100]",407,,16
 ,,,,,,,16
-17,scav,numeric,0 (0.0%),0,393,96.6%,17
+17,dieta_carrona,numeric,0 (0.0%),0,393,96.6%,17
 ,,,,50,9,2.2%,17
 ,,,,100,5,1.2%,17
 ,,,,,,,17
-18,fruit,numeric,0 (0.0%),0,316,77.6%,18
+18,dieta_frutos,numeric,0 (0.0%),0,316,77.6%,18
 ,,,,10,25,6.1%,18
 ,,,,20,8,2.0%,18
 ,,,,50,54,13.3%,18
 ,,,,100,4,1.0%,18
 ,,,,,,,18
-19,nect,numeric,0 (0.0%),0,363,89.2%,19
+19,dieta_nectar,numeric,0 (0.0%),0,363,89.2%,19
 ,,,,30,32,7.9%,19
 ,,,,100,12,2.9%,19
 ,,,,,,,19
-20,seed,numeric,0 (0.0%),"[0, 100]",407,,20
+20,dieta_semillas,numeric,0 (0.0%),"[0, 100]",407,,20
 ,,,,,,,20
-21,certeza,character,0 (0.0%),A,384,94.3%,21
+21,dieta_certeza,character,0 (0.0%),A,384,94.3%,21
 ,,,,B,17,4.2%,21
 ,,,,C,3,0.7%,21
 ,,,,D1,3,0.7%,21

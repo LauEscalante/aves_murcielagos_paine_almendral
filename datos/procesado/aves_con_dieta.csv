@@ -1,4 +1,4 @@
-gbifID,punto,monitoreo,n_registro,order,family,species,individualCount,establishmentMeans,eventDate,metodo,origen,nombre_elton,English,inv,vend,scav,fruit,nect,seed,certeza,grupo
+gbifID,punto,monitoreo,n_registro,order,family,species,individualCount,establishmentMeans,eventDate,metodo,origen,nombre_elton,nombre_ingles,dieta_invertebrados,dieta_vertebrados,dieta_carrona,dieta_frutos,dieta_nectar,dieta_semillas,dieta_certeza,grupo
 3359689707,U5,M5,4,Passeriformes,Fringillidae,Spinus barbatus,2,native,2020-05-01,U,nativa,Carduelis barbata,Black-chinned Siskin,20,0,0,10,0,70,A,Granívora
 3359689706,U5,M5,2,Passeriformes,Troglodytidae,Troglodytes aedon,1,native,2020-05-01,U,nativa,Troglodytes aedon,House Wren,80,0,0,0,0,0,A,Insectívora
 3359689705,U5,M5,3,Passeriformes,Passerellidae,Zonotrichia capensis,2,native,2020-05-01,U,nativa,Zonotrichia capensis,Rufous-collared Sparrow,30,0,0,0,0,50,A,Granívora

@@ -1,4 +1,4 @@
-# 09_modelo_estacional.R
+# 12_modelo_estacional.R
 # ¿Cambia la proporción de aves granívoras entre otoño e invierno?
 #
 # Diseño: los mismos 10 puntos del método U se visitaron en cada monitoreo, así
@@ -9,8 +9,12 @@
 # monitoreos tienen el mismo esfuerzo (50 m, 5 min), así que el cambio de
 # método entre M3 y M4 no los confunde.
 #
-# Requiere haber corrido 07_rasgos_dieta.R (usa datos/procesado/aves_con_dieta.csv).
-# Paquetes: install.packages(c("lme4", "iNEXT"))
+# Lee:    datos/procesado/aves_con_dieta.csv  (script 04)
+# Guarda: resultados/modelo_granivoras_estacion.csv
+#         resultados/granivoras_otono_invierno_remuestreo.csv
+#         figuras/10_rarefaccion_monitoreos.png
+#         figuras/11_granivoras_por_punto_estacion.png
+# Paquetes: lme4, iNEXT
 #
 # Lo que NO dice: estación y temperatura van juntas, y la dieta es la de la
 # especie en general. El análisis muestra un cambio robusto, no su causa.
@@ -18,10 +22,12 @@
 library(tidyverse)
 library(here)
 library(lme4)
+library(iNEXT)
 
 set.seed(2026)  # el remuestreo es aleatorio: se fija para poder reproducirlo
 
-aves <- read_csv(here("datos", "procesado", "aves_con_dieta.csv"))
+aves <- read_csv(here("datos", "procesado", "aves_con_dieta.csv"),
+                 show_col_types = FALSE)
 
 # ---- 1. Datos por punto y monitoreo (método U, mismo esfuerzo) -----------------
 por_punto <- aves |>
@@ -40,7 +46,7 @@ ajustar <- function(df) {
         family = binomial, data = df)
 }
 
-m_todos  <- ajustar(por_punto)
+m_todos   <- ajustar(por_punto)
 m_sin_u10 <- ajustar(filter(por_punto, punto != "U10"))  # punto de las palomas
 
 resumen_modelo <- function(m, nombre) {
@@ -89,10 +95,9 @@ write_csv(tabla_boot, here("resultados", "granivoras_otono_invierno_remuestreo.c
 
 # ---- 4. Riqueza de especies con rarefacción (corrige por esfuerzo) -------------
 # Cuántas especies se esperan con el mismo número de individuos en cada
-# monitoreo del método U. Si falta el paquete, se avisa y se sigue.
-# Función propuesta en el foro de la semana 5: riqueza_por_metodo(datos, metodo).
-# Argumentos: datos (la tabla de aves), metodo ("U", "E" o "N") y q (orden de
-# Hill: 0 = riqueza, 1 = Shannon, 2 = Simpson).
+# monitoreo del método U.
+# Argumentos de riqueza_por_metodo(): datos (la tabla de aves), metodo ("U",
+# "E" o "N") y q (orden de Hill: 0 = riqueza, 1 = Shannon, 2 = Simpson).
 riqueza_por_metodo <- function(datos, metodo, q = 0) {
   stopifnot(metodo %in% c("U", "E", "N"))
   
@@ -104,27 +109,24 @@ riqueza_por_metodo <- function(datos, metodo, q = 0) {
   # Una lista con un vector de abundancias por monitoreo
   abundancias <- split(por_especie$n, por_especie$monitoreo)
   
-  iNEXT::iNEXT(abundancias, q = q, datatype = "abundance")
+  iNEXT(abundancias, q = q, datatype = "abundance")
 }
 
-if (requireNamespace("iNEXT", quietly = TRUE)) {
-  riqueza <- riqueza_por_metodo(aves, "U")
-  print(riqueza$DataInfo)
-  okabe_ito <- c("#000000", "#E69F00", "#56B4E9", "#009E73",
-                 "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
-  
-  fig_rarefaccion <- iNEXT::ggiNEXT(riqueza, type = 1) +
-    scale_shape_manual(values = 1:8) +
-    scale_colour_manual(values = okabe_ito) +
-    scale_fill_manual(values = okabe_ito) +
-    labs(x = "Número de individuos", y = "Especies esperadas") +
-    theme_minimal()
-  
-  ggsave(here("figuras", "10_rarefaccion_monitoreos.png"), fig_rarefaccion,
-         width = 8, height = 5, dpi = 300)
-} else {
-  message("Falta el paquete iNEXT: install.packages('iNEXT'). Se omite la rarefacción.")
-}
+riqueza <- riqueza_por_metodo(aves, "U")
+print(riqueza$DataInfo)
+
+okabe_ito <- c("#000000", "#E69F00", "#56B4E9", "#009E73",
+               "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+
+fig_rarefaccion <- ggiNEXT(riqueza, type = 1) +
+  scale_shape_manual(values = 1:8) +
+  scale_colour_manual(values = okabe_ito) +
+  scale_fill_manual(values = okabe_ito) +
+  labs(x = "Número de individuos", y = "Especies esperadas") +
+  theme_minimal()
+
+ggsave(here("figuras", "10_rarefaccion_monitoreos.png"), fig_rarefaccion,
+       width = 8, height = 5, dpi = 300)
 
 # ---- 5. Figura: proporción por punto, otoño vs invierno ------------------------
 fig <- por_punto |>

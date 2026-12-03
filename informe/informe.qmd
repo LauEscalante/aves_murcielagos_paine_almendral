@@ -32,7 +32,7 @@ library(knitr)
 fmt <- function(x, d = 0) format(round(x, d), decimal.mark = ",", nsmall = d)
 pct <- function(x, d = 0) paste0(fmt(100 * x, d), " %")
 
-# Todo lo que se muestra sale de los archivos que dejaron los scripts 01 a 11
+# Todo lo que se muestra sale de los archivos que dejaron los scripts 01 a 14
 leer <- function(...) read_csv(here(...), show_col_types = FALSE)
 
 aves        <- leer("datos", "procesado", "aves_con_dieta.csv")
