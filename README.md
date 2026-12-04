@@ -1,14 +1,12 @@
-# aves_paine_almendral
+# aves_murcielagos_paine_almendral
 
 Proyecto final del curso *Visualización de datos medioambientales con R* (AGP3141, UC Chile).
 
-**Aves y murciélagos en un huerto de Paine: qué cambia con las estaciones y quién cumple cada función.** Análisis reproducible de datos públicos de un predio de paltos y almendros (El Almendral, Paine, Región Metropolitana, Chile), con un informe narrativo en Quarto para público general.
+**Aves y murciélagos de El Almendral (Paine): dieta, estación del año y posible control de plagas.** Análisis reproducible de datos públicos de un predio de paltos y almendros (El Almendral, Paine, Región Metropolitana, Chile), con un informe narrativo en Quarto para público general.
 
 - **Informe:** `informe/informe.qmd` (HTML publicado: `docs/informe/informe.html`)
-- **Página web:** <https://lauescalante.github.io/aves_paine_almendral/informe/informe.html>
+- **Página web:** <https://lauescalante.github.io/aves_murcielagos_paine_almendral/informe/informe.html>
 - **DOI del repositorio (Zenodo):** pendiente
-
-El repositorio se llama `aves_paine_almendral` porque el proyecto partió con las aves. Después se sumaron el clima y los murciélagos.
 
 **Los datos son reales y no fueron generados por mí ni por IA.** Pertenecen a sus autores y se usan con fines académicos.
 
@@ -37,7 +35,7 @@ Límites: no hay datos de plagas ni de presas, la dieta es la de cada especie en
 
 ## Cómo reproducir el análisis
 
-1. Clonar o descargar el repositorio y abrir `aves_paine_almendral.Rproj` en RStudio (así las rutas relativas con `here()` funcionan).
+1. Clonar o descargar el repositorio y abrir el archivo `.Rproj` en RStudio (así las rutas relativas con `here()` funcionan).
 2. Restaurar el entorno de paquetes con `renv`: en la consola de R, `renv::restore()`.
 3. Descargar `BirdFuncDat.txt` (EltonTraits 1.0) desde <https://esapubs.org/archive/ecol/E095/178/> y guardarlo en `datos/crudo/`. No está en el repositorio.
 4. Comprobar que en `datos/crudo/` estén estos archivos (los demás vienen en el repositorio):
@@ -53,7 +51,7 @@ Versiones de R y de los paquetes: `renv.lock` y `resultados/session_info.txt`. E
 ## Estructura del proyecto
 
 ```
-aves_paine_almendral/
+aves_murcielagos_paine_almendral/
 ├── datos/
 │   ├── crudo/          tablas originales, sin modificar
 │   ├── procesado/      tablas generadas por los scripts
@@ -64,7 +62,7 @@ aves_paine_almendral/
 ├── informe/            informe en Quarto (informe.qmd) y bibliografía
 ├── docs/               informe publicado en GitHub Pages (HTML y figuras)
 ├── renv/ y renv.lock   entorno de paquetes
-└── aves_paine_almendral.Rproj
+└── archivo .Rproj      proyecto de RStudio
 ```
 
 ## Scripts
@@ -78,12 +76,12 @@ Los scripts siguen el orden del flujo de trabajo: primero se ingresa y limpia ca
 | `03_limpieza_murcielagos.R` | Ingresa y limpia los registros de murciélagos: especie, ambiente y alimentación |
 | `04_limpieza_dieta.R` | Une las aves con los rasgos de dieta de EltonTraits y las clasifica en grupos de dieta |
 | `05_validacion.R` | Valida las cuatro fuentes, en datos crudos y en procesados, con criterios estructurales, de contenido y de dominio. Incluye una prueba con errores puestos a propósito |
-| `06_datos_ausentes.R` | Cuenta los datos ausentes de cada fuente y los resume en una tabla y en mapas de faltantes |
+| `06_datos_ausentes.R` | Cuenta los datos ausentes de cada fuente y los resume en una tabla y en un gráfico de faltantes |
 | `07_eventos.R` | Une la tabla de eventos con las ocurrencias (`left_join` y `anti_join`) y grafica el esfuerzo de muestreo |
 | `08_hallazgos_exploratorios.R` | Exploración inicial: especies dominantes, introducidas por monitoreo y rapaces |
-| `09_group_by_nest.R` | Agrupa por monitoreo con `nest()` y `map()`, calcula `prop.test()` y grafica la proporción de introducidas con su intervalo de confianza |
-| `10_dieta_por_monitoreo.R` | Proporción de granívoras e insectívoras por monitoreo, con intervalo de confianza |
-| `11_clima_por_monitoreo.R` | Resume el clima de los 30 días previos a cada monitoreo y lo grafica |
+| `09_agrupar_y_anidar.R` | Agrupa por monitoreo con `nest()` y `map()`, calcula `prop.test()` y grafica la proporción de introducidas con su intervalo de confianza |
+| `10_dieta_por_monitoreo.R` | Proporción de granívoras e insectívoras por monitoreo, con intervalo de confianza, y especies e individuos por grupo de dieta |
+| `11_clima_por_monitoreo.R` | Resume el clima de los 30 días previos a cada monitoreo y lo compara con el porcentaje de aves granívoras |
 | `12_modelo_estacional.R` | Modelo mixto y remuestreo por puntos para granívoras entre otoño e invierno, y rarefacción de especies |
 | `13_murcielagos.R` | Presencia y alimentación de murciélagos por ambiente, y unión con los monitoreos de aves por fecha |
 | `14_diccionarios.R` | Genera el diccionario de datos de las tablas procesadas y guarda las versiones de R y de los paquetes |
@@ -187,4 +185,4 @@ Los diccionarios generados automáticamente (tipos, valores faltantes y rangos) 
 
 ## Uso de IA
 
-Usé Claude (Anthropic) para revisar y corregir código.
+Este proyecto se hizo con apoyo de Claude (Anthropic) para revisar y corregir código.
