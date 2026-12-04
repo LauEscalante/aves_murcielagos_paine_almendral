@@ -10,3 +10,4 @@ datos/crudo/BirdFuncDat.txt
 **/*.quarto_ipynb
 README.html
 README_files/
+.quarto/
