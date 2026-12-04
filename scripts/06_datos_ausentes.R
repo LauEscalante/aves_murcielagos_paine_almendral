@@ -1,16 +1,15 @@
 # 06_datos_ausentes.R
-# Cuenta los datos ausentes (NA) de cada fuente y los resume en una sola tabla.
+# Cuenta los datos ausentes (NA) de cada fuente y los resume en una tabla y en un gráfico.
 # Un NA en occurrenceRemarks es normal (registro sin observaciones). En el clima,
 # los NA son días en que la estación no midió.
 #
 # Lee:    datos/crudo/ y datos/procesado/ (scripts 01 a 04)
 # Guarda: resultados/datos_ausentes_resumen.csv
-#         figuras/datos_ausentes_*.png (mapa de faltantes de cada fuente)
+#         figuras/datos_ausentes.png (porcentaje de datos ausentes por columna)
 # Requiere: haber corrido 05_validacion.R
 
 library(tidyverse)
 library(here)
-library(naniar)
 
 # Cuenta los NA de cada columna y los deja en una tabla con la fuente
 contar_na <- function(datos, fuente, etapa) {
@@ -50,17 +49,26 @@ print(parciales, n = Inf, width = Inf)
 
 write_csv(resumen, here("resultados", "datos_ausentes_resumen.csv"))
 
-# Mapa de faltantes: una figura por fuente, solo con las columnas con NA parcial
-guardar_mapa <- function(datos, nombre) {
-  columnas <- parciales |>
-    filter(fuente == nombre) |>
-    pull(columna)
-  if (length(columnas) == 0) return(invisible(NULL))
-  fig <- vis_miss(select(datos, all_of(columnas))) +
-    labs(title = paste("Datos ausentes:", nombre))
-  ggsave(here("figuras", paste0("datos_ausentes_", str_replace_all(nombre, " ", "_"), ".png")),
-         fig, width = 8, height = 5, dpi = 300)
-}
+# Figura: datos ausentes en el clima (días sin medición) y en el registro de los murciélagos (registros sin especie)
+ausentes_fig <- bind_rows(
+  parciales |>
+    filter(fuente == "clima", columna == "temp_media") |>
+    mutate(etiqueta = "Clima: días sin medición"),
+  parciales |>
+    filter(fuente == "murcielagos", columna == "species") |>
+    mutate(etiqueta = "Murciélagos: registros sin especie")
+) |>
+  mutate(detalle = paste0(n_na, " de ", filas, " (", pct_na, " %)"))
 
-guardar_mapa(murcielagos_crudo, "murcielagos")
-guardar_mapa(clima, "clima")
+fig_ausentes <- ggplot(ausentes_fig, aes(pct_na, fct_reorder(etiqueta, pct_na))) +
+  geom_col(fill = "#0072B2", width = 0.6) +
+  geom_text(aes(label = detalle), hjust = -0.1, size = 4) +
+  scale_x_continuous(limits = c(0, 40), labels = \(x) paste0(x, " %")) +
+  labs(title = "Datos ausentes: clima (INIA) y murciélagos (GBIF)",
+       x = "Porcentaje de filas sin dato", y = NULL,
+       caption = "Las demás columnas con faltantes y las columnas totalmente vacías están en resultados/datos_ausentes_resumen.csv.") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.y = element_blank())
+
+ggsave(here("figuras", "datos_ausentes.png"), plot = fig_ausentes,
+       width = 9, height = 3.5, dpi = 300)

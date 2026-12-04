@@ -65,3 +65,47 @@ fig_dieta <- resultados |>
 
 ggsave(here("figuras", "07_grupos_dieta_ic.png"), plot = fig_dieta,
        width = 9, height = 5.5, dpi = 300)
+
+# ---- 3. Figura: especies e individuos por grupo de dieta y origen (todos los métodos) --
+funciones <- aves_dieta |>
+  group_by(grupo, origen) |>
+  summarise(especies = n_distinct(species),
+            individuos = sum(individualCount),
+            .groups = "drop") |>
+  pivot_longer(c(especies, individuos), names_to = "medida", values_to = "valor") |>
+  mutate(medida = factor(medida,
+                         levels = c("especies", "individuos"),
+                         labels = c("Número de especies", "Número de individuos")))
+
+orden_grupos <- funciones |>
+  filter(medida == "Número de individuos") |>
+  group_by(grupo) |>
+  summarise(total = sum(valor), .groups = "drop") |>
+  arrange(total) |>
+  pull(grupo)
+
+funciones <- mutate(funciones, grupo = factor(grupo, levels = orden_grupos))
+
+totales_grupo <- funciones |>
+  group_by(grupo, medida) |>
+  summarise(valor = sum(valor), .groups = "drop")
+
+fig_funciones <- ggplot(funciones, aes(valor, grupo, fill = origen)) +
+  geom_col() +
+  geom_text(data = totales_grupo, aes(valor, grupo, label = valor),
+            hjust = -0.3, size = 3.5, inherit.aes = FALSE) +
+  facet_wrap(~ medida, scales = "free_x") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.15))) +
+  scale_fill_manual(values = c(nativa = okabe_ito[["azul"]],
+                               introducida = okabe_ito[["bermellon"]]),
+                    name = "Origen") +
+  labs(title = "Qué come cada grupo de aves del huerto",
+       x = NULL, y = "Grupo de dieta",
+       caption = "Los tres métodos y los ocho monitoreos juntos. Dieta según EltonTraits (Wilman et al. 2014).\nFuente de los registros: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 13) +
+  theme(strip.text = element_text(face = "bold", hjust = 0),
+        panel.grid.major.y = element_blank(),
+        legend.position = "bottom")
+
+ggsave(here("figuras", "09_grupos_dieta_especies_individuos.png"),
+       plot = fig_funciones, width = 10, height = 5, dpi = 300)
