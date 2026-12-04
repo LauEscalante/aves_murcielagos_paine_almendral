@@ -47,7 +47,7 @@ ajustar <- function(df) {
         family = binomial, data = df)
 }
 
-m_todos  <- ajustar(por_punto)
+m_todos   <- ajustar(por_punto)
 m_sin_u10 <- ajustar(filter(por_punto, punto != "U10"))  # punto de las palomas
 
 resumen_modelo <- function(m, nombre) {
@@ -97,8 +97,24 @@ write_csv(tabla_boot, here("resultados", "granivoras_otono_invierno_remuestreo.c
 # ---- 4. Riqueza de especies con rarefacción (corrige por esfuerzo) -------------
 # Cuántas especies se esperan con el mismo número de individuos en cada
 # monitoreo del método U.
-# Función riqueza_por_metodo(datos, metodo, q). Argumentos: datos (la tabla de aves), metodo ("U", "E" o "N") y q (orden de
-# Hill: 0 = riqueza, 1 = Shannon, 2 = Simpson).
+#
+# riqueza_por_metodo(datos, metodo, q)
+#   datos:  la tabla de aves
+#   metodo: "U", "E" o "N"
+#   q:      orden de Hill (0 = riqueza, 1 = Shannon, 2 = Simpson)
+riqueza_por_metodo <- function(datos, metodo, q = 0) {
+  stopifnot(metodo %in% c("U", "E", "N"))
+  
+  por_especie <- datos |>
+    filter(.data$metodo == .env$metodo) |>
+    group_by(monitoreo, species) |>
+    summarise(n = sum(individualCount), .groups = "drop")
+  
+  # Una lista con un vector de abundancias por monitoreo
+  abundancias <- split(por_especie$n, por_especie$monitoreo)
+  
+  iNEXT(abundancias, q = q, datatype = "abundance")
+}
 
 riqueza <- riqueza_por_metodo(aves, "U")
 print(riqueza$DataInfo)
