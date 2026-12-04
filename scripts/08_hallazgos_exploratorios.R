@@ -1,4 +1,4 @@
-# 08_hallazgos_exploratorios.R
+#08_hallazgos_exploratorios.R
 # Primera exploración de las aves: quién domina la plantación, qué porcentaje
 # de los individuos es introducido en cada monitoreo (método U) y cuándo
 # aparecen las rapaces.
@@ -20,7 +20,7 @@ okabe_ito <- c(naranjo = "#E69F00", celeste = "#56B4E9", verde = "#009E73",
 
 # Tema común para las figuras
 tema_proyecto <- function(base_size = 14) {
-  theme_bw(base_size = base_size, base_family = "serif") +
+  theme_bw(base_size = base_size) +
     theme(
       plot.title = element_text(face = "bold", size = base_size + 3, hjust = 0.5),
       axis.title = element_text(face = "bold"),
@@ -60,14 +60,20 @@ fig_dominancia <- ggplot(top_especies,
                              y = fct_reorder(species, individuos),
                              fill = origen)) +
   geom_col() +
+  geom_text(aes(label = individuos), hjust = -0.2, size = 3.5) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.1))) +
   scale_fill_manual(values = c(nativa = okabe_ito[["azul"]],
-                               introducida = okabe_ito[["bermellon"]])) +
+                               introducida = okabe_ito[["bermellon"]]),
+                    name = "Origen") +
   labs(title = "Las diez especies de aves más abundantes",
-       x = "Individuos registrados", y = NULL, fill = "Origen") +
-  tema_proyecto()
+       x = "Individuos registrados (suma de los ocho monitoreos)", y = NULL,
+       caption = "Los tres métodos de muestreo juntos. Fuente: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.y = element_text(face = "italic"),
+        panel.grid.major.y = element_blank())
 
-ggsave(here("figuras", "01_dominancia.png"),
-       fig_dominancia, width = 9, height = 5, dpi = 300)
+ggsave(here("figuras", "01_dominancia.png"), plot = fig_dominancia,
+       width = 9, height = 5, dpi = 300)
 
 # ---- 2. Porcentaje de individuos introducidos por monitoreo (método U) --------------------
 intro_u <- aves |>
@@ -89,15 +95,16 @@ fig_introducidas <- ggplot(intro_u, aes(x = etiqueta, y = pct_introducidas, grou
   geom_line(colour = okabe_ito[["bermellon"]]) +
   geom_point(colour = okabe_ito[["bermellon"]], size = 3) +
   geom_text(aes(label = paste0(round(pct_introducidas, 0), " %")),
-            vjust = -1, size = 3.2) +
-  scale_y_continuous(limits = c(0, 55)) +
-  labs(title = "Aves introducidas por monitoreo (método U)",
-       x = "Monitoreo, fecha y número de individuos (n)",
-       y = "Individuos introducidos (%)") +
-  tema_proyecto()
+            vjust = -1, size = 3.5) +
+  scale_y_continuous(labels = \(x) paste0(x, " %"), limits = c(0, 55)) +
+  labs(title = "Aves introducidas en cada monitoreo",
+       x = "Monitoreo, fecha y número de individuos contados (n)",
+       y = "Individuos introducidos (% del total)",
+       caption = "Método U (dentro de la plantación). Fuente: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 13)
 
-ggsave(here("figuras", "02_introducidas_por_monitoreo.png"),
-       fig_introducidas, width = 9, height = 5, dpi = 300)
+ggsave(here("figuras", "02_introducidas_por_monitoreo.png"), plot = fig_introducidas,
+       width = 10, height = 5, dpi = 300)
 write_csv(intro_u, here("resultados", "introducidas_por_monitoreo_metodo_u.csv"))
 
 # ---- 3. Qué rapaces aparecen y cuándo ---------------------------------------------------------
@@ -111,17 +118,20 @@ rapaces <- aves |>
          etiqueta = fct_reorder(paste0(monitoreo, "\n", mes_anio), fecha))
 
 fig_rapaces <- ggplot(rapaces, aes(x = etiqueta, y = species, fill = individuos)) +
-  geom_tile(colour = "white") +
+  geom_tile(colour = "white", linewidth = 1) +
   geom_text(aes(label = if_else(individuos > 0, as.character(individuos), ""),
-                colour = individuos > 15),
-            size = 3) +
+                colour = individuos >= 5),
+            size = 3.5) +
   scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "white"), guide = "none") +
-  scale_fill_gradient(low = "white", high = okabe_ito[["azul"]], name = "Individuos") +
-  labs(title = "Rapaces registradas por monitoreo",
-       x = "Monitoreo y fecha", y = "Especie") +
-  tema_proyecto() +
-  theme(panel.grid = element_blank())
+  scale_fill_gradient(low = "#EAF1F8", high = okabe_ito[["azul"]], name = "Individuos") +
+  labs(title = "Rapaces registradas en cada monitoreo",
+       x = "Monitoreo y fecha", y = NULL,
+       caption = "Los tres métodos de muestreo juntos. Casillas vacías: no se registró la especie. Fuente: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.y = element_text(face = "italic"),
+        axis.text.x = element_text(size = 10),
+        panel.grid = element_blank())
 
-ggsave(here("figuras", "03_rapaces_por_monitoreo.png"),
-       fig_rapaces, width = 9, height = 5, dpi = 300)
+ggsave(here("figuras", "03_rapaces_por_monitoreo.png"), plot = fig_rapaces,
+       width = 11, height = 5, dpi = 300)
 write_csv(rapaces, here("resultados", "rapaces_por_monitoreo.csv"))

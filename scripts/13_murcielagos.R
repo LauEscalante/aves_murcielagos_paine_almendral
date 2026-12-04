@@ -93,7 +93,7 @@ print(union_aves_mur)
 write_csv(union_aves_mur, here("resultados", "union_aves_murcielagos_por_fecha.csv"))
 
 # ---- 4. Figura (paleta Okabe-Ito) ---------------------------------------------------------
-fig <- murcielagos |>
+fig_murcielagos <- murcielagos |>
   filter(tipo_fase == "Línea base", identificada) |>
   distinct(ambiente, especie, alimentacion) |>
   group_by(ambiente, especie) |>
@@ -104,11 +104,14 @@ fig <- murcielagos |>
   geom_tile(colour = "white", linewidth = 1) +
   scale_fill_manual(values = c("Presente y alimentándose" = "#009E73",
                                "Presente" = "#56B4E9",
-                               "No detectada" = "grey90")) +
-  labs(x = NULL, y = NULL, fill = NULL,
-       title = "Murciélagos por ambiente en El Almendral (línea base, oct-nov 2019)",
-       caption = "Presencia por ecolocación, no abundancia. Fuente: Fernández Latapiat y Flores Meza (2021).") +
-  theme_minimal()
+                               "No detectada" = "grey90"),
+                    name = "Estado") +
+  labs(title = "Murciélagos por ambiente en El Almendral",
+       x = "Ambiente", y = NULL,
+       caption = "Línea base, octubre y noviembre de 2019. Presencia por ecolocación, no abundancia.\nFuente: Fernández Latapiat y Flores Meza (2021).") +
+  theme_minimal(base_size = 13) +
+  theme(axis.text.y = element_text(face = "italic"),
+        panel.grid = element_blank())
 
-ggsave(here("figuras", "12_murcielagos_por_ambiente.png"), fig,
-       width = 8, height = 4.5, dpi = 300)
+ggsave(here("figuras", "12_murcielagos_por_ambiente.png"), plot = fig_murcielagos,
+       width = 9, height = 5, dpi = 300)

@@ -1,11 +1,12 @@
 # 11_clima_por_monitoreo.R
-# Resume el clima de los 30 días previos a cada monitoreo y grafica la
-# temperatura y la lluvia diaria con la fecha de cada monitoreo marcada.
+# Resume el clima de los 30 días previos a cada monitoreo y lo compara, monitoreo
+# por monitoreo, con el porcentaje de aves granívoras.
 #
 # Lee:    datos/procesado/clima_el_milagro_diario.csv  (script 02)
 #         datos/procesado/aves_paine_ocurrencias_limpio.csv  (script 01)
+#         resultados/grupos_dieta_ic_por_monitoreo.csv  (script 10)
 # Guarda: resultados/clima_30_dias_previos_por_monitoreo.csv
-#         figuras/08_clima_monitoreos.png
+#         figuras/08_granivoras_y_temperatura.png
 #
 # Fuente del clima: INIA, www.agrometeorologia.cl (estación El Milagro, Buin).
 # Los datos son una colaboración entre INIA y las instituciones con convenio
@@ -43,24 +44,42 @@ clima_mon <- fechas |>
 print(clima_mon, width = Inf)
 write_csv(clima_mon, here("resultados", "clima_30_dias_previos_por_monitoreo.csv"))
 
-# ---- 2. Figura: temperatura y lluvia diaria con los monitoreos marcados --------------
-# Un panel por variable, cada uno con su propia unidad (formato largo + facet_wrap)
-clima_largo <- clima_diario |>
-  select(fecha, temp_media, lluvia) |>
-  pivot_longer(c(temp_media, lluvia), names_to = "variable", values_to = "valor") |>
-  mutate(variable = if_else(variable == "temp_media",
-                            "Temperatura media (°C)", "Lluvia diaria (mm)"))
+# ---- 2. Figura: aves granívoras y temperatura en cada monitoreo ---------------------
+# Dos paneles con el mismo eje de monitoreos, cada uno con su unidad.
+meses <- c("ene", "feb", "mar", "abr", "may", "jun",
+           "jul", "ago", "sep", "oct", "nov", "dic")
 
-fig_clima <- ggplot(clima_largo, aes(fecha, valor)) +
-  geom_line(colour = "#0072B2", linewidth = 0.4) +
-  geom_vline(data = fechas, aes(xintercept = fecha_mon),
-             linetype = "dashed", colour = "grey40") +
-  facet_wrap(~ variable, ncol = 1, scales = "free_y") +
-  coord_cartesian(xlim = as.Date(c("2019-11-01", "2020-10-31"))) +
-  labs(x = NULL, y = NULL,
-       title = "Clima de la zona y fecha de cada monitoreo (líneas punteadas)",
-       caption = "Fuente: Red Agrometeorológica de INIA, estación El Milagro (Buin).") +
-  theme_minimal()
+granivoras <- read_csv(here("resultados", "grupos_dieta_ic_por_monitoreo.csv"),
+                       show_col_types = FALSE) |>
+  filter(grupo == "Granívora") |>
+  transmute(monitoreo,
+            panel = "Aves granívoras (% de los individuos)",
+            valor = 100 * prop, ic_inf = 100 * ic_inf, ic_sup = 100 * ic_sup)
 
-ggsave(here("figuras", "08_clima_monitoreos.png"), fig_clima,
-       width = 8, height = 4.5, dpi = 300)
+temperatura <- clima_mon |>
+  transmute(monitoreo,
+            panel = "Temperatura media de los 30 días previos (°C)",
+            valor = temp_media, ic_inf = NA_real_, ic_sup = NA_real_)
+
+paneles <- bind_rows(granivoras, temperatura) |>
+  left_join(select(fechas, monitoreo, fecha_mon), by = "monitoreo") |>
+  mutate(panel = factor(panel, levels = c("Aves granívoras (% de los individuos)",
+                                          "Temperatura media de los 30 días previos (°C)")),
+         etiqueta = fct_reorder(paste0(monitoreo, "\n", meses[month(fecha_mon)], " ",
+                                       year(fecha_mon)), fecha_mon))
+
+fig_granivoras_temperatura <- ggplot(paneles, aes(etiqueta, valor)) +
+  geom_line(aes(group = 1), colour = "grey60") +
+  geom_linerange(data = filter(paneles, !is.na(ic_inf)),
+                 aes(ymin = ic_inf, ymax = ic_sup), colour = "#E69F00") +
+  geom_point(aes(colour = panel), size = 3) +
+  scale_colour_manual(values = c("#E69F00", "#0072B2"), guide = "none") +
+  facet_wrap(~ panel, ncol = 1, scales = "free_y") +
+  labs(title = "Granívoras y temperatura bajan juntas hacia el invierno",
+       x = "Monitoreo y fecha", y = NULL,
+       caption = "Granívoras: método U, con intervalo de confianza del 95 %. Temperatura: estación El Milagro (Buin), INIA.\nQue ambas bajen juntas no prueba que una cause la otra.") +
+  theme_minimal(base_size = 13) +
+  theme(strip.text = element_text(face = "bold", hjust = 0))
+
+ggsave(here("figuras", "08_granivoras_y_temperatura.png"),
+       plot = fig_granivoras_temperatura, width = 9, height = 6, dpi = 300)

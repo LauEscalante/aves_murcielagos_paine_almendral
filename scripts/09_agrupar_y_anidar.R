@@ -50,26 +50,27 @@ print(resultados_ic, width = Inf)
 write_csv(resultados_ic, here("resultados", "introducidas_ic_por_monitoreo.csv"))
 
 # ---- 4. Porcentaje de introducidas con IC del 95 % ----------------------------------------------
-fig_introducidas <- modelos |>
+fig_introducidas_ic <- modelos |>
   select(monitoreo, total, tidy) |>
   unnest(tidy) |>
   mutate(etiqueta = paste0(monitoreo, "\n(n = ", total, ")")) |>
   ggplot(aes(etiqueta, 100 * estimate)) +
   geom_pointrange(aes(ymin = 100 * conf.low, ymax = 100 * conf.high),
-                  color = okabe_ito[["bermellon"]]) +
+                  colour = okabe_ito[["bermellon"]]) +
   scale_y_continuous(labels = \(x) paste0(x, " %"), limits = c(0, 60)) +
-  labs(title = "Aves introducidas por monitoreo, con IC del 95 %",
-       x = "Monitoreo y número de individuos (n)",
-       y = "Individuos introducidos\n(% del total del monitoreo)") +
-  theme_classic(14)
+  labs(title = "Aves introducidas en cada monitoreo, con su incertidumbre",
+       x = "Monitoreo y número de individuos contados (n)",
+       y = "Individuos introducidos (% del total)",
+       caption = "Barras: intervalo de confianza del 95 % (prop.test). Método U. Fuente: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 13)
 
-ggsave(here("figuras", "05_introducidas_ic.png"), fig_introducidas,
-       width = 8, height = 4.5, dpi = 300)
+ggsave(here("figuras", "05_introducidas_ic.png"), plot = fig_introducidas_ic,
+       width = 9, height = 5, dpi = 300)
 
 # ---- 5. Especies más abundantes de cada monitoreo --------------------------------------------------
 fig_especies <- modelos |>
   ungroup() |>
-  mutate(panel = paste0(monitoreo, " (", round(100 * prop), " % introd.)")) |>
+  mutate(panel = paste0(monitoreo, " (", round(100 * prop), " % introducidas)")) |>
   unnest(data) |>
   group_by(panel, species, origen) |>
   summarise(ind = sum(individualCount), .groups = "drop") |>
@@ -80,10 +81,14 @@ fig_especies <- modelos |>
   scale_y_reordered() +
   facet_wrap(vars(panel), scales = "free_y", ncol = 4) +
   scale_fill_manual(values = c(nativa = okabe_ito[["azul"]],
-                               introducida = okabe_ito[["bermellon"]])) +
-  labs(title = "Especies más abundantes por monitoreo (método U)",
-       x = "Individuos registrados", y = "Especie", fill = "Origen") +
-  theme_bw(12)
+                               introducida = okabe_ito[["bermellon"]]),
+                    name = "Origen") +
+  labs(title = "Las cinco especies más abundantes de cada monitoreo",
+       x = "Individuos registrados", y = NULL,
+       caption = "Método U. Entre paréntesis, el porcentaje de individuos introducidos. Fuente: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.y = element_text(face = "italic", size = 9),
+        legend.position = "bottom")
 
-ggsave(here("figuras", "06_especies_por_monitoreo.png"), fig_especies,
-       width = 11, height = 6, dpi = 300)
+ggsave(here("figuras", "06_especies_por_monitoreo.png"), plot = fig_especies,
+       width = 12, height = 6.5, dpi = 300)

@@ -21,7 +21,7 @@ okabe_ito <- c(naranjo = "#E69F00", celeste = "#56B4E9", verde = "#009E73",
 
 # Tema común para las figuras
 tema_proyecto <- function(base_size = 14) {
-  theme_bw(base_size = base_size, base_family = "serif") +
+  theme_bw(base_size = base_size) +
     theme(
       plot.title = element_text(face = "bold", size = base_size + 3, hjust = 0.5),
       axis.title = element_text(face = "bold"),
@@ -93,30 +93,31 @@ esfuerzo <- eventos_aves |>
 print(esfuerzo, n = Inf, width = Inf)
 write_csv(esfuerzo, here("resultados", "esfuerzo_por_metodo_monitoreo.csv"))
 
-# ---- 6. Figura: eventos de muestreo por método y monitoreo ---------------------------------
+# ---- 6. Figura: cuántos eventos de muestreo hubo por método y monitoreo ------------------
+# Cada barra es un método; el número encima es la cantidad de eventos realizados.
 esfuerzo_fig <- esfuerzo |>
-  complete(metodo, monitoreo = paste0("M", 1:8)) |>
-  mutate(
-    etiqueta = if_else(is.na(eventos), "", paste0(eventos_con_aves, "/", eventos)),
-    metodo_et = case_when(
-      metodo == "U" ~ "U: dentro de la plantación",
-      metodo == "E" ~ "E: borde con el bosque",
-      metodo == "N" ~ "N: nocturno (playback)"
-    )
-  )
+  mutate(metodo_et = factor(metodo,
+                            levels = c("N", "E", "U"),
+                            labels = c("N: nocturno (playback)",
+                                       "E: borde con el bosque",
+                                       "U: dentro de la plantación")))
 
-fig_esfuerzo <- ggplot(esfuerzo_fig, aes(x = monitoreo, y = metodo_et, fill = eventos)) +
-  geom_tile(colour = "white", linewidth = 1) +
-  geom_text(aes(label = etiqueta, colour = !is.na(eventos) & eventos >= 6),
-            size = 4.5, family = "serif") +
-  scale_colour_manual(values = c("FALSE" = "black", "TRUE" = "white"), guide = "none") +
-  scale_fill_gradient(low = "white", high = okabe_ito[["azul"]], na.value = "grey90",
-                      name = "Eventos") +
-  labs(title = "Eventos de muestreo por método y monitoreo",
-       x = "Monitoreo", y = "Método") +
-  tema_proyecto() +
-  theme(panel.grid = element_blank())
+fig_esfuerzo <- ggplot(esfuerzo_fig, aes(x = monitoreo, y = eventos, fill = metodo_et)) +
+  geom_col(position = position_dodge2(preserve = "single"), width = 0.8) +
+  geom_text(aes(label = eventos),
+            position = position_dodge2(width = 0.8, preserve = "single"),
+            vjust = -0.4, size = 3.5) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) +
+  scale_fill_manual(values = c("N: nocturno (playback)"        = okabe_ito[["celeste"]],
+                               "E: borde con el bosque"        = okabe_ito[["naranjo"]],
+                               "U: dentro de la plantación"    = okabe_ito[["verde"]]),
+                    name = "Método de muestreo") +
+  labs(title = "Eventos de muestreo realizados en cada monitoreo",
+       x = "Monitoreo (M1 = dic. 2019, M8 = oct. 2020)",
+       y = "Número de eventos de muestreo",
+       caption = "Un evento es una visita a un punto con un método. Falta una barra cuando ese método no se usó en ese monitoreo.\nFuente: Alvarado et al. (2021).") +
+  theme_minimal(base_size = 13) +
+  theme(panel.grid.major.x = element_blank())
 
-ggsave(here("figuras", "04_esfuerzo_muestreo.png"),
-       fig_esfuerzo, width = 9, height = 4.5, dpi = 300)
-
+ggsave(here("figuras", "04_esfuerzo_muestreo.png"), plot = fig_esfuerzo,
+       width = 10, height = 5, dpi = 300)

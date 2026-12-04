@@ -48,17 +48,20 @@ print(resultados, n = Inf, width = Inf)
 write_csv(resultados, here("resultados", "grupos_dieta_ic_por_monitoreo.csv"))
 
 # ---- 2. Figura -------------------------------------------------------------------------
-fig <- ggplot(resultados, aes(monitoreo, prop, colour = grupo)) +
+fig_dieta <- resultados |>
+  mutate(etiqueta = paste0(monitoreo, "\n(n = ", total, ")")) |>
+  ggplot(aes(etiqueta, prop, colour = grupo)) +
   geom_pointrange(aes(ymin = ic_inf, ymax = ic_sup),
                   position = position_dodge(width = 0.5)) +
   scale_colour_manual(values = c("Granívora"   = okabe_ito[["naranjo"]],
-                                 "Insectívora" = okabe_ito[["verde"]])) +
+                                 "Insectívora" = okabe_ito[["verde"]]),
+                      name = "Grupo de dieta") +
   scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
-  labs(x = "Monitoreo", y = "Porcentaje de los individuos",
-       colour = "Grupo de dieta",
-       title = "Aves granívoras e insectívoras por monitoreo (método U)",
-       caption = "Barras: intervalo de confianza del 95 % (prop.test). Dieta según EltonTraits.") +
-  theme_minimal()
+  labs(title = "Aves granívoras e insectívoras en cada monitoreo",
+       x = "Monitoreo (M1 = dic. 2019, M8 = oct. 2020) y número de individuos contados (n)",
+       y = "Porcentaje de los individuos del monitoreo",
+       caption = "Método U. Barras: intervalo de confianza del 95 % (prop.test). Dieta según EltonTraits (Wilman et al. 2014).") +
+  theme_minimal(base_size = 13)
 
-ggsave(here("figuras", "07_grupos_dieta_ic.png"), fig,
-       width = 8, height = 5, dpi = 300)
+ggsave(here("figuras", "07_grupos_dieta_ic.png"), plot = fig_dieta,
+       width = 9, height = 5.5, dpi = 300)

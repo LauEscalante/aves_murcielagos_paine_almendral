@@ -1,9 +1,10 @@
 # 12_modelo_estacional.R
 # ¿Cambia la proporción de aves granívoras entre otoño e invierno?
 #
-# Diseño: los mismos 10 puntos del método U se visitaron en cada monitoreo, así
-# que las aves de un mismo punto no son independientes. Por eso se usa el punto
-# como unidad (modelo mixto y remuestreo por puntos) y no cada ave.
+# Diseño: en el método U se visitaron 10 puntos por monitoreo. Nueve fueron los
+# mismos en todos (U1 a U6, U8, U9 y U10) y el décimo cambió de lugar: U7 de M1 a
+# M4 y U11 de M5 a M8. Las aves de un mismo punto no son independientes. Por eso
+# se usa el punto como unidad (modelo mixto y remuestreo por puntos) y no cada ave.
 #
 # Contraste limpio: M4-M5 (otoño) contra M6-M7 (invierno). Los cuatro
 # monitoreos tienen el mismo esfuerzo (50 m, 5 min), así que el cambio de
@@ -46,7 +47,7 @@ ajustar <- function(df) {
         family = binomial, data = df)
 }
 
-m_todos   <- ajustar(por_punto)
+m_todos  <- ajustar(por_punto)
 m_sin_u10 <- ajustar(filter(por_punto, punto != "U10"))  # punto de las palomas
 
 resumen_modelo <- function(m, nombre) {
@@ -65,7 +66,7 @@ print(tabla_modelo)
 write_csv(tabla_modelo, here("resultados", "modelo_granivoras_estacion.csv"))
 
 # ---- 3. Remuestreo por puntos: diferencia otoño - invierno ---------------------
-# Se vuelven a elegir 10 puntos con reemplazo, 5000 veces, y se calcula la
+# Se vuelven a elegir los puntos con reemplazo, 5000 veces, y se calcula la
 # diferencia de proporciones. El intervalo es el 95 % central.
 diferencia <- function(df) {
   p <- df |> group_by(estacion) |>
@@ -96,49 +97,69 @@ write_csv(tabla_boot, here("resultados", "granivoras_otono_invierno_remuestreo.c
 # ---- 4. Riqueza de especies con rarefacción (corrige por esfuerzo) -------------
 # Cuántas especies se esperan con el mismo número de individuos en cada
 # monitoreo del método U.
-# Argumentos de riqueza_por_metodo(): datos (la tabla de aves), metodo ("U",
-# "E" o "N") y q (orden de Hill: 0 = riqueza, 1 = Shannon, 2 = Simpson).
-riqueza_por_metodo <- function(datos, metodo, q = 0) {
-  stopifnot(metodo %in% c("U", "E", "N"))
-  
-  por_especie <- datos |>
-    filter(.data$metodo == .env$metodo) |>
-    group_by(monitoreo, species) |>
-    summarise(n = sum(individualCount), .groups = "drop")
-  
-  # Una lista con un vector de abundancias por monitoreo
-  abundancias <- split(por_especie$n, por_especie$monitoreo)
-  
-  iNEXT(abundancias, q = q, datatype = "abundance")
-}
+# Función riqueza_por_metodo(datos, metodo, q). Argumentos: datos (la tabla de aves), metodo ("U", "E" o "N") y q (orden de
+# Hill: 0 = riqueza, 1 = Shannon, 2 = Simpson).
 
 riqueza <- riqueza_por_metodo(aves, "U")
 print(riqueza$DataInfo)
 
-okabe_ito <- c("#000000", "#E69F00", "#56B4E9", "#009E73",
-               "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
+# ---- Figura: especies esperadas según individuos contados, un panel por monitoreo ----
+datos_rar <- fortify(riqueza, type = 1) |>
+  as_tibble()
+names(datos_rar) <- tolower(names(datos_rar))
+if (!"assemblage" %in% names(datos_rar)) datos_rar <- rename(datos_rar, assemblage = site)
 
-fig_rarefaccion <- ggiNEXT(riqueza, type = 1) +
-  scale_shape_manual(values = 1:8) +
-  scale_colour_manual(values = okabe_ito) +
-  scale_fill_manual(values = okabe_ito) +
-  labs(x = "Número de individuos", y = "Especies esperadas") +
-  theme_minimal()
+observado <- datos_rar |>
+  filter(method == "Observed") |>
+  mutate(panel = paste0(assemblage, " (", round(x), " individuos)"))
 
-ggsave(here("figuras", "10_rarefaccion_monitoreos.png"), fig_rarefaccion,
-       width = 8, height = 5, dpi = 300)
+curva <- datos_rar |>
+  filter(method != "Extrapolation") |>
+  left_join(select(observado, assemblage, panel), by = "assemblage")
 
-# ---- 5. Figura: proporción por punto, otoño vs invierno ------------------------
-fig <- por_punto |>
-  mutate(prop = granivoras / total) |>
-  ggplot(aes(estacion, prop)) +
-  geom_line(aes(group = punto), colour = "grey70") +
-  geom_point(aes(size = total), colour = "#E69F00", alpha = 0.8) +
-  scale_y_continuous(labels = scales::percent) +
-  labs(x = NULL, y = "Granívoras (% de las aves del punto)", size = "Aves en el punto",
-       title = "Granívoras por punto, otoño (M4-M5) e invierno (M6-M7)",
-       caption = "Método U, mismo esfuerzo. Cada punto es un punto de muestreo en un monitoreo.") +
-  theme_minimal()
+fig_rarefaccion <- ggplot(curva, aes(x, y)) +
+  geom_ribbon(aes(ymin = y.lwr, ymax = y.upr), fill = "#0072B2", alpha = 0.2) +
+  geom_line(colour = "#0072B2", linewidth = 1) +
+  geom_point(data = observado, colour = "#D55E00", size = 3) +
+  geom_text(data = observado, aes(label = round(y)),
+            colour = "#D55E00", vjust = -1, size = 3.5) +
+  facet_wrap(~ panel, nrow = 2) +
+  labs(title = "Especies esperadas según el número de individuos contados",
+       x = "Número de individuos contados",
+       y = "Especies esperadas",
+       caption = "Método U. Línea azul: especies esperadas (rarefacción); banda: intervalo de confianza del 95 %.\nPunto naranjo: lo observado en el monitoreo, con su número de especies.") +
+  theme_minimal(base_size = 13) +
+  theme(strip.text = element_text(face = "bold", hjust = 0))
 
-ggsave(here("figuras", "11_granivoras_por_punto_estacion.png"), fig,
-       width = 7, height = 5, dpi = 300)
+ggsave(here("figuras", "10_rarefaccion_monitoreos.png"), plot = fig_rarefaccion,
+       width = 11, height = 6, dpi = 300)
+
+# ---- 5. Figura: porcentaje de granívoras por punto, otoño e invierno -----------
+# Un punto por estación (se suman los dos monitoreos de cada estación). El color
+# distingue la estación y el número es la cantidad de aves contadas.
+por_punto_estacion <- por_punto |>
+  group_by(punto, estacion) |>
+  summarise(total = sum(total), granivoras = sum(granivoras), .groups = "drop") |>
+  mutate(porcentaje = 100 * granivoras / total)
+
+orden_puntos <- por_punto_estacion |>
+  filter(estacion == "otoño") |>
+  arrange(porcentaje) |>
+  pull(punto)
+
+fig_puntos <- por_punto_estacion |>
+  mutate(punto = factor(punto, levels = orden_puntos)) |>
+  ggplot(aes(porcentaje, punto)) +
+  geom_line(aes(group = punto), colour = "grey70", linewidth = 1) +
+  geom_point(aes(colour = estacion), size = 4) +
+  geom_text(aes(label = total), vjust = -1.1, size = 3.5) +
+  scale_colour_manual(values = c("otoño" = "#E69F00", "invierno" = "#0072B2"),
+                      name = "Estación") +
+  scale_x_continuous(labels = \(x) paste0(x, " %"), limits = c(0, 100)) +
+  labs(title = "Granívoras por punto de muestreo: más en otoño que en invierno",
+       x = "Aves granívoras (% de las aves del punto)", y = "Punto de muestreo",
+       caption = "Método U, mismo esfuerzo. Otoño: M4 y M5. Invierno: M6 y M7. El número es la cantidad de aves contadas.") +
+  theme_minimal(base_size = 13)
+
+ggsave(here("figuras", "11_granivoras_por_punto_estacion.png"), plot = fig_puntos,
+       width = 8, height = 5.5, dpi = 300)
