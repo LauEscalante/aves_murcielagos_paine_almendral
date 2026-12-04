@@ -8,3 +8,5 @@ desktop.ini
 datos/crudo/BirdFuncDat.txt
 /.quarto/
 **/*.quarto_ipynb
+README.html
+README_files/
