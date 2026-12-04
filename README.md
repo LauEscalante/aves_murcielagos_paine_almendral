@@ -43,7 +43,7 @@ Límites: no hay datos de plagas ni de presas, la dieta es la de cada especie en
    - `occurrence_murcielagos.txt` (murciélagos, GBIF)
    - `clima_inia_el_milagro_diario.xlsx` (clima, INIA)
    - `BirdFuncDat.txt` (dieta, EltonTraits)
-5. Ejecutar en orden los scripts de `scripts/`, del `01` al `14` (ver la lista abajo). Si la validación (`05`) falla, el script se detiene con un error.
+5. Ejecutar el análisis completo con `ejecutar_analisis.R` (corre en orden los scripts de `scripts/`, del `01` al `14`) o, si prefieres, cada script por separado en ese orden (ver la lista abajo). Si la validación (`05`) falla, el flujo se detiene con un error.
 6. Instalar Quarto (versión 1.4 o superior) y renderizar el informe: `quarto render` desde la raíz del proyecto. El HTML queda en `docs/informe/`.
 
 Versiones de R y de los paquetes: `renv.lock` y `resultados/session_info.txt`. El remuestreo usa `set.seed(2026)`, por lo que los resultados se repiten.
