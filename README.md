@@ -2,7 +2,7 @@
 
 Proyecto final del curso *Visualización de datos medioambientales con R* (AGP3141, UC Chile).
 
-**Aves y murciélagos de El Almendral (Paine): dieta, estación del año y posible control de plagas.** Análisis reproducible de datos públicos de un predio de paltos y almendros (El Almendral, Paine, Región Metropolitana, Chile), con un informe narrativo en Quarto para público general.
+**Caracterización de las aves y los murciélagos de El Almendral (Paine): dieta y cambios entre otoño e invierno.** Análisis reproducible de datos públicos de un predio de paltos y almendros (El Almendral, Paine, Región Metropolitana, Chile), con un informe narrativo en Quarto para público general.
 
 - **Informe:** `informe/informe.qmd` (HTML publicado: `docs/informe/informe.html`)
 - **Página web:** <https://lauescalante.github.io/aves_murcielagos_paine_almendral/informe/informe.html>

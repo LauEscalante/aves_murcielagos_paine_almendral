@@ -1,5 +1,5 @@
 ---
-title: "Aves y murciélagos de El Almendral (Paine): dieta, estación del año y posible control de plagas"
+title: "Caracterización de las aves y los murciélagos de El Almendral (Paine): dieta y cambios entre otoño e invierno"
 subtitle: "Proyecto final, Visualización de datos medioambientales con R (AGP3141)"
 author: "Laura Escalante"
 date: last-modified
